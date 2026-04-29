@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LotTech Remix — Four Aesthetic Directions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil+Display:wght@900&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Fraunces:ital,opsz,wght@0,9..144,800;1,9..144,800&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0A0A0C;
+  --ink: #F5F2EB;
+  --line: rgba(245,242,235,0.12);
+  --warm: #8A8377;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'JetBrains Mono', monospace;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+::selection { background: var(--ink); color: var(--bg); }
+
+header.intro {
+  padding: 32px 40px 20px;
+  border-bottom: 1px solid var(--line);
+  display: flex; justify-content: space-between; align-items: end;
+  gap: 32px;
+}
+header.intro .lockup {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 800;
+  font-size: clamp(36px, 4vw, 64px);
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+  max-width: 18ch;
+}
+header.intro .lockup em {
+  font-style: italic;
+  font-weight: 400;
+  color: #FF5722;
+}
+header.intro .meta {
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--warm);
+  text-align: right;
+  line-height: 1.7;
+}
+header.intro .meta .live { color: #FF2D2D; }
+header.intro .meta a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); }
+
+.subhead {
+  padding: 20px 40px 32px;
+  display: flex; justify-content: space-between;
+  font-size: 12px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--warm);
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap; gap: 16px;
+}
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  min-height: calc(100vh - 200px);
+}
+.gallery .tile:nth-child(odd) { border-right: 1px solid var(--line); }
+.gallery .tile:nth-child(even) { border-right: none; }
+.gallery .tile:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+
+.tile {
+  border-right: 1px solid var(--line);
+  padding: 48px 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  text-decoration: none;
+  color: inherit;
+  overflow: hidden;
+  transition: background 0.4s, transform 0.4s;
+  min-height: 600px;
+}
+.tile::after {
+  content: '';
+  position: absolute; inset: 0; pointer-events: none;
+  opacity: 0; transition: opacity 0.4s;
+}
+.tile:hover::after { opacity: 1; }
+.tile .arr {
+  position: absolute; top: 32px; right: 32px;
+  font-size: 20px;
+  transition: transform 0.4s;
+}
+.tile:hover .arr { transform: translate(6px, -6px); }
+
+/* tile 1 — dispatch */
+.tile.t1 {
+  background: #0F0303;
+  color: #F2EBE0;
+}
+.tile.t1::before {
+  content: '';
+  position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,0.22) 0, rgba(0,0,0,0.22) 1px, transparent 1px, transparent 3px);
+  mix-blend-mode: multiply;
+}
+.tile.t1 .num { color: #FF2D2D; }
+.tile.t1 .display {
+  font-family: 'Big Shoulders Stencil Display', sans-serif;
+  font-weight: 900;
+  font-size: clamp(48px, 5vw, 88px);
+  line-height: 0.85;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  color: #F2EBE0;
+}
+.tile.t1 .display em {
+  font-style: normal;
+  -webkit-text-stroke: 1.5px #FF2D2D;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+.tile.t1 .display strong { color: #FF2D2D; font-weight: 900; }
+.tile.t1:hover { background: #1A0606; }
+
+/* tile 2 — machine */
+.tile.t2 {
+  background: #050507;
+  color: #FFFFFF;
+}
+.tile.t2::before {
+  content: '';
+  position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(circle at 70% 30%, rgba(255,87,34,0.18), transparent 50%);
+}
+.tile.t2 .num { color: #FF5722; }
+.tile.t2 .display {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 700;
+  font-size: clamp(48px, 5vw, 88px);
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  color: #FFFFFF;
+}
+.tile.t2 .display em {
+  font-style: italic;
+  font-weight: 400;
+  background: linear-gradient(180deg, #FFFFFF 0%, #C8CDD6 50%, #5D6770 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.tile.t2:hover { background: #0B0B10; }
+
+/* tile 3 — editorial */
+.tile.t3 {
+  background: #F4EFE6;
+  color: #0F0E0C;
+}
+.tile.t3::before {
+  content: '';
+  position: absolute; inset: 0; pointer-events: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/><feColorMatrix values='0 0 0 0 0.06 0 0 0 0 0.05 0 0 0 0 0.04 0 0 0 0.18 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  mix-blend-mode: multiply;
+  opacity: 0.4;
+}
+.tile.t3 .num { color: #B31E1E; }
+.tile.t3 .display {
+  font-family: 'Fraunces', serif;
+  font-weight: 800;
+  font-size: clamp(48px, 5vw, 88px);
+  line-height: 0.88;
+  letter-spacing: -0.025em;
+  font-variation-settings: "opsz" 144;
+  color: #0F0E0C;
+}
+.tile.t3 .display em {
+  font-style: italic;
+  font-weight: 400;
+  color: #B31E1E;
+}
+.tile.t3:hover { background: #ECE4D5; }
+
+/* tile 4 — system */
+.tile.t4 {
+  background: #08090B;
+  color: #ECEDEF;
+}
+.tile.t4::before {
+  content: '';
+  position: absolute; inset: 0; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: radial-gradient(ellipse 70% 60% at 30% 30%, #000 30%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 30% 30%, #000 30%, transparent 80%);
+}
+.tile.t4 .num { color: #7CFFB0; }
+.tile.t4 .display {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 700;
+  font-size: clamp(48px, 5vw, 88px);
+  line-height: 0.92;
+  letter-spacing: -0.035em;
+  color: #ECEDEF;
+}
+.tile.t4 .display em {
+  font-style: normal;
+  color: #7CFFB0;
+  font-weight: 700;
+}
+.tile.t4:hover { background: #0E1014; }
+
+.tile .top { display: flex; flex-direction: column; gap: 16px; }
+.tile .num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+}
+.tile .codename {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  opacity: 0.65;
+}
+.tile .display { margin: 24px 0 32px; }
+.tile .desc {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  line-height: 1.6;
+  max-width: 36ch;
+  opacity: 0.78;
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+.tile .stack {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  opacity: 0.55;
+  margin-top: 32px;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.tile .open {
+  margin-top: 24px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  display: inline-flex; align-items: center; gap: 8px;
+}
+
+.foot {
+  padding: 28px 40px;
+  border-top: 1px solid var(--line);
+  display: flex; justify-content: space-between;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--warm);
+  flex-wrap: wrap; gap: 16px;
+}
+
+@media (max-width: 1100px) {
+  .gallery { grid-template-columns: 1fr; }
+  .gallery .tile,
+  .gallery .tile:nth-child(odd),
+  .gallery .tile:nth-child(even) { border-right: none; border-bottom: 1px solid var(--line); min-height: 480px; }
+  .gallery .tile:last-child { border-bottom: none; }
+  header.intro { flex-direction: column; align-items: start; gap: 16px; padding: 24px; }
+  header.intro .meta { text-align: left; }
+  .subhead { padding: 16px 24px; }
+  .tile { padding: 32px 24px; }
+}
+</style>
+</head>
+<body>
+
+<header class="intro">
+  <div class="lockup">
+    Four remixes of <em>lottech.com</em> — pick a direction.
+  </div>
+  <div class="meta">
+    <div><span class="live">●</span> brief</div>
+    <div>Source: <a href="https://lottech.com" target="_blank">lottech.com</a></div>
+    <div>Built with <a href="https://github.com/anthropics/claude-plugins-official/tree/main/plugins/frontend-design" target="_blank">frontend-design</a></div>
+    <div>2026-04-28</div>
+  </div>
+</header>
+
+<div class="subhead">
+  <span>04 directions · single self-contained html · no build step</span>
+  <span>click any tile → opens variant in same tab</span>
+</div>
+
+<div class="gallery">
+  <a class="tile t1" href="v1-dispatch/index.html">
+    <span class="arr">↗</span>
+    <div class="top">
+      <div class="num">V1 / DISPATCH</div>
+      <div class="codename">Service Dept After Hours</div>
+      <div class="display">Never miss <strong>a damn call.</strong> <em>Ever again.</em></div>
+      <div class="desc">Industrial brutalist with CRT scan-lines, spray-stencil typography, dot-matrix receipt printer, oxblood + signal red + amber. Calls itself a dispatch terminal, not a website. Loudest of the three.</div>
+    </div>
+    <div>
+      <div class="stack">
+        <span>display · big shoulders stencil</span>
+        <span>body · archivo narrow</span>
+        <span>palette · oxblood / red / amber / bone</span>
+        <span>motion · scan-lines · live transcript · marquee</span>
+      </div>
+      <div class="open">Open V1 →</div>
+    </div>
+  </a>
+
+  <a class="tile t2" href="v2-machine/index.html">
+    <span class="arr">↗</span>
+    <div class="top">
+      <div class="num">V2 / MACHINE</div>
+      <div class="codename">Apple Vision Pro Meets Detroit</div>
+      <div class="display">Every call, <em>answered.</em> Every dollar, kept.</div>
+      <div class="desc">Three.js wireframe particle system in the hero. Bricolage variable type with chrome-gradient italics. Bento grid features, smooth scroll, premium product-launch energy. Sells to a CFO.</div>
+    </div>
+    <div>
+      <div class="stack">
+        <span>display · bricolage grotesque</span>
+        <span>3d · three.js (cdn)</span>
+        <span>palette · black / chrome / hot orange</span>
+        <span>motion · webgl particles · parallax · counters</span>
+      </div>
+      <div class="open">Open V2 →</div>
+    </div>
+  </a>
+
+  <a class="tile t3" href="v3-editorial/index.html">
+    <span class="arr">↗</span>
+    <div class="top">
+      <div class="num">V3 / EDITORIAL</div>
+      <div class="codename">LotTech Quarterly · Issue No. 04</div>
+      <div class="display">Never miss <em>a damn call.</em></div>
+      <div class="desc">A B2B SaaS site that thinks it's The New Yorker. Fraunces serif with italic flourishes, two-column drop-cap essay, "By the Numbers" spread, interview format, pull quotes, page numbers. Slow, confident, prestigious.</div>
+    </div>
+    <div>
+      <div class="stack">
+        <span>display · fraunces (variable italic)</span>
+        <span>body · newsreader</span>
+        <span>palette · cream paper / black ink / red</span>
+        <span>motion · restraint (it's print, after all)</span>
+      </div>
+      <div class="open">Open V3 →</div>
+    </div>
+  </a>
+
+  <a class="tile t4" href="v4-system/index.html">
+    <span class="arr">↗</span>
+    <div class="top">
+      <div class="num">V4 / SYSTEM</div>
+      <div class="codename">Linear Meets the Service Counter</div>
+      <div class="display">Voice AI for <em>service and parts dispatch.</em></div>
+      <div class="desc">Tech-minimal, dense, fast. Inter + JetBrains Mono on a near-black grid. Live console with a real after-hours call transcript writing into a DMS payload pane. Sells to operators who skip the show and want product proof.</div>
+    </div>
+    <div>
+      <div class="stack">
+        <span>display · bricolage / inter</span>
+        <span>body · inter · jetbrains mono</span>
+        <span>palette · ink-black / mint accent</span>
+        <span>motion · live transcript · sticky console</span>
+      </div>
+      <div class="open">Open V4 →</div>
+    </div>
+  </a>
+</div>
+
+<div class="foot">
+  <span>experiments/lottech-remix · 2026-04-28</span>
+  <span>four directions · pick one and we go deeper</span>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,965 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LotTech — Voice AI for Service &amp; Parts Dispatch</title>
+<meta name="description" content="Voice AI that answers every service and parts call for heavy-equipment and forklift dealers. 24/7 coverage, native to your DMS.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #08090B;
+  --surface: #0E1014;
+  --surface-2: #14171C;
+  --line: #1F232B;
+  --line-strong: #2A2F38;
+  --ink: #ECEDEF;
+  --ink-2: #B0B5BD;
+  --ink-3: #6B7280;
+  --accent: #7CFFB0;
+  --accent-dim: rgba(124,255,176,0.08);
+  --warn: #FFB454;
+  --radius: 6px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: 'cv11', 'ss01', 'ss03';
+}
+
+::selection { background: var(--accent); color: #000; }
+
+a { color: inherit; text-decoration: none; }
+
+.mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-feature-settings: normal; }
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+/* ───────── Top bar ───────── */
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  background: rgba(8,9,11,0.78);
+  backdrop-filter: saturate(180%) blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+.topbar-inner {
+  display: flex; align-items: center; gap: 32px;
+  padding: 12px 32px;
+  max-width: 1200px; margin: 0 auto;
+}
+.brand {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-weight: 600; letter-spacing: -0.01em;
+}
+.brand-mark {
+  width: 22px; height: 22px;
+  border-radius: 5px;
+  background: linear-gradient(135deg, var(--accent) 0%, #4FE08A 100%);
+  display: grid; place-items: center;
+  color: #002;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  font-size: 12px;
+}
+.nav { display: flex; gap: 22px; font-size: 13px; color: var(--ink-2); }
+.nav a:hover { color: var(--ink); }
+.topbar-actions { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px;
+  border-radius: var(--radius);
+  font-size: 13px;
+  font-weight: 500;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background .15s, border-color .15s, transform .15s;
+}
+.btn:hover { background: var(--surface-2); border-color: #353B45; }
+.btn-primary {
+  background: var(--accent);
+  color: #001A0A;
+  border-color: var(--accent);
+  font-weight: 600;
+}
+.btn-primary:hover { background: #93FFC0; border-color: #93FFC0; }
+.btn-ghost { background: transparent; border-color: transparent; color: var(--ink-2); }
+.btn-ghost:hover { color: var(--ink); background: var(--surface); }
+.btn .arrow { transition: transform .15s; }
+.btn:hover .arrow { transform: translateX(2px); }
+
+.kbd {
+  display: inline-flex; align-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--ink-3);
+  background: var(--surface);
+}
+
+/* ───────── Hero ───────── */
+.hero {
+  position: relative;
+  padding: 96px 32px 72px;
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 56px 56px;
+  background-position: -1px -1px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 30%, #000 30%, transparent 70%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 30%, #000 30%, transparent 70%);
+  opacity: 0.5;
+  pointer-events: none;
+}
+.hero-inner { position: relative; max-width: 1200px; margin: 0 auto; }
+
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 5px 12px 5px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 12px;
+  color: var(--ink-2);
+  margin-bottom: 28px;
+}
+.eyebrow .dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px rgba(124,255,176,0.16);
+  animation: pulse 2.4s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+.eyebrow strong { color: var(--ink); font-weight: 500; }
+
+h1.hero-title {
+  font-size: clamp(40px, 6vw, 72px);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  font-weight: 600;
+  max-width: 18ch;
+  margin-bottom: 24px;
+}
+h1.hero-title .accent {
+  color: var(--accent);
+  font-weight: 600;
+}
+h1.hero-title .muted {
+  color: var(--ink-3);
+  font-weight: 500;
+}
+
+.hero-sub {
+  font-size: 18px;
+  color: var(--ink-2);
+  max-width: 58ch;
+  margin-bottom: 36px;
+  line-height: 1.55;
+}
+
+.hero-cta { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 56px; }
+.hero-cta .meta { color: var(--ink-3); font-size: 13px; margin-left: 10px; }
+
+.hero-trust {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+}
+.trust-item {
+  padding: 18px 22px;
+  border-right: 1px solid var(--line);
+}
+.trust-item:last-child { border-right: none; }
+.trust-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  margin-bottom: 4px;
+}
+.trust-num .accent { color: var(--accent); }
+.trust-label { font-size: 12px; color: var(--ink-3); letter-spacing: 0.02em; }
+
+@media (max-width: 720px) {
+  .trust-item { border-right: none; border-bottom: 1px solid var(--line); }
+  .trust-item:last-child { border-bottom: none; }
+}
+
+/* ───────── Console / Live demo ───────── */
+.console-section {
+  padding: 64px 32px;
+  border-bottom: 1px solid var(--line);
+}
+.console-wrap { max-width: 1200px; margin: 0 auto; }
+.section-head {
+  display: flex; align-items: end; justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 28px;
+  flex-wrap: wrap;
+}
+.section-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--ink-3);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.section-title {
+  font-size: clamp(28px, 3vw, 36px);
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  font-weight: 600;
+  max-width: 22ch;
+}
+.section-desc {
+  color: var(--ink-2);
+  max-width: 48ch;
+  font-size: 15px;
+}
+
+.console {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 220px 1fr 320px;
+  min-height: 460px;
+}
+.console-side {
+  border-right: 1px solid var(--line);
+  padding: 14px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  background: var(--surface);
+}
+.console-side h4 {
+  color: var(--ink-3);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 500;
+  padding: 6px 8px 10px;
+}
+.side-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 8px;
+  border-radius: 5px;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: background .12s;
+}
+.side-item:hover { background: var(--surface-2); color: var(--ink); }
+.side-item.active { background: var(--surface-2); color: var(--ink); }
+.side-item .pip {
+  width: 6px; height: 6px; border-radius: 50%; background: var(--ink-3);
+}
+.side-item.active .pip { background: var(--accent); }
+
+.console-main {
+  padding: 0;
+  display: flex; flex-direction: column;
+  border-right: 1px solid var(--line);
+}
+.console-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--line);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+}
+.tab {
+  padding: 11px 16px;
+  color: var(--ink-3);
+  border-right: 1px solid var(--line);
+  cursor: pointer;
+}
+.tab.active { color: var(--ink); background: var(--surface-2); }
+.console-body {
+  padding: 20px 24px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  line-height: 1.7;
+  flex: 1;
+  overflow: hidden;
+}
+
+.transcript-line { display: flex; gap: 12px; padding: 4px 0; opacity: 0; animation: line-in .45s ease-out forwards; }
+.transcript-line:nth-child(1) { animation-delay: .2s; }
+.transcript-line:nth-child(2) { animation-delay: 1.0s; }
+.transcript-line:nth-child(3) { animation-delay: 1.9s; }
+.transcript-line:nth-child(4) { animation-delay: 2.7s; }
+.transcript-line:nth-child(5) { animation-delay: 3.6s; }
+.transcript-line:nth-child(6) { animation-delay: 4.4s; }
+.transcript-line:nth-child(7) { animation-delay: 5.2s; }
+@keyframes line-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.t-stamp { color: var(--ink-3); width: 56px; flex-shrink: 0; }
+.t-role { width: 60px; flex-shrink: 0; }
+.t-role.lottech { color: var(--accent); }
+.t-role.caller { color: var(--ink-2); }
+.t-text { color: var(--ink); flex: 1; }
+.t-text .meta { color: var(--ink-3); }
+
+.console-aside {
+  background: var(--surface-2);
+  padding: 18px 18px 24px;
+}
+.aside-h {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--ink-3);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+.field {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 8px;
+  font-size: 12px;
+  padding: 8px 0;
+  border-bottom: 1px dashed var(--line);
+}
+.field:last-of-type { border-bottom: none; }
+.field-key { color: var(--ink-3); font-family: 'JetBrains Mono', monospace; }
+.field-val { color: var(--ink); }
+.field-val .ok {
+  display: inline-flex; align-items: center; gap: 5px;
+  color: var(--accent);
+}
+.field-val .pending {
+  color: var(--warn);
+}
+.aside-action {
+  margin-top: 16px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--ink);
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--surface);
+}
+.aside-action .arrow { color: var(--accent); }
+
+@media (max-width: 1000px) {
+  .console { grid-template-columns: 1fr; }
+  .console-side, .console-main { border-right: none; border-bottom: 1px solid var(--line); }
+  .console-side { display: none; }
+}
+
+/* ───────── Features grid ───────── */
+.features {
+  padding: 80px 32px;
+  border-bottom: 1px solid var(--line);
+}
+.features-inner { max-width: 1200px; margin: 0 auto; }
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--surface);
+}
+.feature {
+  padding: 28px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  position: relative;
+  min-height: 220px;
+  display: flex; flex-direction: column;
+}
+.feature:nth-child(3n) { border-right: none; }
+.feature:nth-last-child(-n+3) { border-bottom: none; }
+.feature .ico {
+  width: 32px; height: 32px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  display: grid; place-items: center;
+  color: var(--accent);
+  margin-bottom: 18px;
+  background: var(--bg);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  font-weight: 500;
+}
+.feature h3 {
+  font-size: 16px;
+  letter-spacing: -0.01em;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.feature p {
+  font-size: 14px;
+  color: var(--ink-2);
+  line-height: 1.55;
+}
+.feature .more {
+  margin-top: auto;
+  padding-top: 16px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+@media (max-width: 900px) {
+  .feature-grid { grid-template-columns: 1fr; }
+  .feature { border-right: none; }
+  .feature:nth-last-child(-n+3) { border-bottom: 1px solid var(--line); }
+  .feature:last-child { border-bottom: none; }
+}
+
+/* ───────── Integrations strip ───────── */
+.integrations {
+  padding: 64px 32px;
+  border-bottom: 1px solid var(--line);
+}
+.integ-inner { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 320px 1fr; gap: 56px; align-items: start; }
+.integ-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--surface);
+}
+.integ-cell {
+  padding: 22px 18px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  display: flex; flex-direction: column; align-items: start; gap: 8px;
+  min-height: 110px;
+}
+.integ-cell:nth-child(4n) { border-right: none; }
+.integ-cell:nth-last-child(-n+4) { border-bottom: none; }
+.integ-name { font-weight: 500; font-size: 14px; }
+.integ-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--ink-3);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.integ-cell .live-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  margin-top: auto;
+  align-self: flex-end;
+}
+
+@media (max-width: 900px) {
+  .integ-inner { grid-template-columns: 1fr; gap: 28px; }
+  .integ-grid { grid-template-columns: repeat(2, 1fr); }
+  .integ-cell:nth-child(4n) { border-right: 1px solid var(--line); }
+  .integ-cell:nth-child(2n) { border-right: none; }
+  .integ-cell:nth-last-child(-n+4) { border-bottom: 1px solid var(--line); }
+  .integ-cell:nth-last-child(-n+2) { border-bottom: none; }
+}
+
+/* ───────── Quote ───────── */
+.quote {
+  padding: 96px 32px;
+  border-bottom: 1px solid var(--line);
+}
+.quote-inner { max-width: 880px; margin: 0 auto; }
+.quote-text {
+  font-size: clamp(22px, 2.4vw, 30px);
+  line-height: 1.35;
+  letter-spacing: -0.018em;
+  color: var(--ink);
+  margin-bottom: 24px;
+  font-weight: 500;
+}
+.quote-text .accent { color: var(--accent); }
+.quote-by {
+  display: flex; align-items: center; gap: 12px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.quote-avatar {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2A2F38, #14171C);
+  border: 1px solid var(--line-strong);
+}
+.quote-by .name { color: var(--ink); font-weight: 500; }
+.quote-by .role { color: var(--ink-3); }
+
+/* ───────── CTA ───────── */
+.cta {
+  padding: 96px 32px;
+  border-bottom: 1px solid var(--line);
+}
+.cta-inner {
+  max-width: 1200px; margin: 0 auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background:
+    radial-gradient(ellipse at top right, rgba(124,255,176,0.08), transparent 50%),
+    var(--surface);
+  padding: 56px 48px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 40px;
+  align-items: center;
+}
+.cta-title {
+  font-size: clamp(28px, 3vw, 40px);
+  letter-spacing: -0.028em;
+  line-height: 1.1;
+  font-weight: 600;
+  margin-bottom: 12px;
+  max-width: 22ch;
+}
+.cta-title .accent { color: var(--accent); }
+.cta-sub {
+  color: var(--ink-2);
+  font-size: 15px;
+  max-width: 50ch;
+}
+.cta-actions {
+  display: flex; gap: 8px; flex-shrink: 0;
+}
+
+@media (max-width: 800px) {
+  .cta-inner { grid-template-columns: 1fr; padding: 40px 28px; }
+  .cta-actions { flex-wrap: wrap; }
+}
+
+/* ───────── Footer ───────── */
+footer {
+  padding: 40px 32px 32px;
+  color: var(--ink-3);
+  font-size: 13px;
+}
+.foot-inner {
+  max-width: 1200px; margin: 0 auto;
+  display: flex; gap: 32px; justify-content: space-between;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line);
+  padding-top: 24px;
+}
+.foot-inner a:hover { color: var(--ink); }
+.foot-mark {
+  display: flex; align-items: center; gap: 10px;
+  color: var(--ink-2);
+}
+.foot-cols { display: flex; gap: 32px; }
+
+/* ───────── Compare bar (variant nav) ───────── */
+.compare {
+  position: fixed;
+  bottom: 18px; left: 50%; transform: translateX(-50%);
+  z-index: 60;
+  display: flex; align-items: center; gap: 4px;
+  background: rgba(14,16,20,0.92);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  padding: 5px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 12px 32px rgba(0,0,0,0.35);
+}
+.compare a {
+  padding: 6px 12px;
+  border-radius: 999px;
+  color: var(--ink-3);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.compare a:hover { color: var(--ink); }
+.compare a.current { background: var(--accent); color: #001A0A; font-weight: 600; }
+
+@media (max-width: 600px) {
+  .topbar-inner { gap: 14px; padding: 10px 18px; }
+  .nav { display: none; }
+  .hero { padding: 64px 22px 48px; }
+  .console-section, .features, .integrations, .quote, .cta { padding-left: 22px; padding-right: 22px; }
+  .cta-inner { padding: 32px 22px; }
+  h1.hero-title { font-size: 38px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ───────── Top bar ───────── -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <a href="#" class="brand">
+      <span class="brand-mark">L</span>
+      <span>LotTech</span>
+    </a>
+    <nav class="nav">
+      <a href="#console">Product</a>
+      <a href="#features">Features</a>
+      <a href="#integrations">Integrations</a>
+      <a href="#docs">Docs</a>
+      <a href="#pricing">Pricing</a>
+    </nav>
+    <div class="topbar-actions">
+      <a href="#" class="btn btn-ghost">Sign in</a>
+      <a href="#cta" class="btn btn-primary">Book a demo <span class="arrow">→</span></a>
+    </div>
+  </div>
+</header>
+
+<!-- ───────── Hero ───────── -->
+<section class="hero">
+  <div class="hero-inner">
+    <span class="eyebrow">
+      <span class="dot"></span>
+      <span><strong>Live</strong> · 142 calls answered today</span>
+    </span>
+    <h1 class="hero-title">
+      Voice AI for service<br>
+      and parts dispatch.<br>
+      <span class="muted">Built for</span> <span class="accent">heavy-equipment dealers.</span>
+    </h1>
+    <p class="hero-sub">
+      Every service call answered, every parts inquiry quoted, every after-hours emergency triaged. Native to your DMS — CDK, ProCede, Karmak, e-Emphasys. No new headset for the parts counter.
+    </p>
+    <div class="hero-cta">
+      <a href="#cta" class="btn btn-primary">Book a demo <span class="arrow">→</span></a>
+      <a href="#console" class="btn">Try the demo line <span class="kbd">⏎</span></a>
+      <span class="meta">No card · 15 min setup</span>
+    </div>
+
+    <div class="hero-trust">
+      <div class="trust-item">
+        <div class="trust-num"><span class="accent">98.4%</span></div>
+        <div class="trust-label">Calls answered (24/7)</div>
+      </div>
+      <div class="trust-item">
+        <div class="trust-num">&lt; 600<span style="color:var(--ink-3)">ms</span></div>
+        <div class="trust-label">Median first-token latency</div>
+      </div>
+      <div class="trust-item">
+        <div class="trust-num">42<span style="color:var(--ink-3)">s</span></div>
+        <div class="trust-label">Avg dispatch ticket creation</div>
+      </div>
+      <div class="trust-item">
+        <div class="trust-num">$184<span style="color:var(--ink-3)">k</span></div>
+        <div class="trust-label">Avg recovered svc revenue / yr</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── Console ───────── -->
+<section id="console" class="console-section">
+  <div class="console-wrap">
+    <div class="section-head">
+      <div>
+        <div class="section-tag">// live console</div>
+        <h2 class="section-title">Watch a real after-hours service call get triaged.</h2>
+      </div>
+      <div class="section-desc">
+        7:42 PM. The shop foreman has gone home. A fleet customer's reach truck is down on a Friday night. LotTech answers, identifies the unit, opens a ticket, and dispatches your on-call tech.
+      </div>
+    </div>
+
+    <div class="console">
+      <aside class="console-side">
+        <h4>Active lines</h4>
+        <div class="side-item active"><span class="pip"></span> Service · main</div>
+        <div class="side-item"><span class="pip"></span> Parts counter</div>
+        <div class="side-item"><span class="pip"></span> Rental desk</div>
+        <div class="side-item"><span class="pip"></span> After-hours</div>
+        <h4 style="margin-top:18px;">Today</h4>
+        <div class="side-item"><span class="pip"></span> 142 calls answered</div>
+        <div class="side-item"><span class="pip"></span> 38 tickets opened</div>
+        <div class="side-item"><span class="pip"></span> 11 escalated</div>
+      </aside>
+
+      <div class="console-main">
+        <div class="console-tabs">
+          <div class="tab active">transcript</div>
+          <div class="tab">dms_payload.json</div>
+          <div class="tab">audio.wav</div>
+        </div>
+        <div class="console-body">
+          <div class="transcript-line">
+            <span class="t-stamp">19:42:08</span>
+            <span class="t-role lottech">lottech</span>
+            <span class="t-text">Thanks for calling Pacific Lift Service. This is the after-hours line. What's going on?</span>
+          </div>
+          <div class="transcript-line">
+            <span class="t-stamp">19:42:14</span>
+            <span class="t-role caller">caller</span>
+            <span class="t-text">Yeah, our reach truck just shut down mid-aisle. Won't restart. Customer ID is uh… <span class="meta">PAC-2271.</span></span>
+          </div>
+          <div class="transcript-line">
+            <span class="t-stamp">19:42:17</span>
+            <span class="t-role lottech">lottech</span>
+            <span class="t-text">Got you — that's <span class="meta">PacWest Cold Storage, Hayward yard</span>. Is this unit <span class="meta">RT-1148</span>, the Crown RR5725?</span>
+          </div>
+          <div class="transcript-line">
+            <span class="t-stamp">19:42:22</span>
+            <span class="t-role caller">caller</span>
+            <span class="t-text">That's the one.</span>
+          </div>
+          <div class="transcript-line">
+            <span class="t-stamp">19:42:24</span>
+            <span class="t-role lottech">lottech</span>
+            <span class="t-text">Any error code on the dash? Sometimes it's an E-stop reset before we send a tech.</span>
+          </div>
+          <div class="transcript-line">
+            <span class="t-stamp">19:42:31</span>
+            <span class="t-role caller">caller</span>
+            <span class="t-text">It's flashing <span class="meta">F-3.07</span>.</span>
+          </div>
+          <div class="transcript-line">
+            <span class="t-stamp">19:42:33</span>
+            <span class="t-role lottech">lottech</span>
+            <span class="t-text">That's a contactor fault — needs a tech. Opening ticket <span class="meta">SVC-44871</span> and paging <span class="meta">Mike R.</span> on call. ETA 45 min.</span>
+          </div>
+        </div>
+      </div>
+
+      <aside class="console-aside">
+        <div class="aside-h">// dms write</div>
+        <div class="field">
+          <span class="field-key">customer</span>
+          <span class="field-val">PAC-2271</span>
+        </div>
+        <div class="field">
+          <span class="field-key">unit</span>
+          <span class="field-val">RT-1148 / Crown RR5725</span>
+        </div>
+        <div class="field">
+          <span class="field-key">fault</span>
+          <span class="field-val">F-3.07 contactor</span>
+        </div>
+        <div class="field">
+          <span class="field-key">priority</span>
+          <span class="field-val">P1 · downed unit</span>
+        </div>
+        <div class="field">
+          <span class="field-key">ticket</span>
+          <span class="field-val"><span class="ok">● SVC-44871 created</span></span>
+        </div>
+        <div class="field">
+          <span class="field-key">tech paged</span>
+          <span class="field-val"><span class="ok">● Mike R · ETA 45m</span></span>
+        </div>
+        <div class="field">
+          <span class="field-key">customer sms</span>
+          <span class="field-val"><span class="pending">● queued</span></span>
+        </div>
+
+        <div class="aside-action">
+          <span>Open in CDK Service →</span>
+          <span class="arrow">↗</span>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── Features ───────── -->
+<section id="features" class="features">
+  <div class="features-inner">
+    <div class="section-head" style="align-items:end; margin-bottom:36px;">
+      <div>
+        <div class="section-tag">// what it does</div>
+        <h2 class="section-title">Built specifically for service-and-parts dispatch.</h2>
+      </div>
+      <div class="section-desc">
+        Not a generic voice agent that "could be tuned for forklift dealers." Trained on real service-counter conversations, error codes, and DMS schemas.
+      </div>
+    </div>
+
+    <div class="feature-grid">
+      <div class="feature">
+        <div class="ico">01</div>
+        <h3>24/7 service line coverage</h3>
+        <p>Picks up after the second ring, day or night. Triages by unit ID, error code, customer history. Escalates true emergencies, defers the rest to the morning queue.</p>
+        <div class="more">↗ Routing rules · SLA windows</div>
+      </div>
+      <div class="feature">
+        <div class="ico">02</div>
+        <h3>Parts counter quoting</h3>
+        <p>Customer asks for a hose, fork extension, mast bearing — LotTech pulls live availability and pricing from your DMS, quotes it, and creates the will-call ticket. No counter staff needed.</p>
+        <div class="more">↗ Catalog sync · pricing rules</div>
+      </div>
+      <div class="feature">
+        <div class="ico">03</div>
+        <h3>Native DMS integrations</h3>
+        <p>CDK, ProCede, Karmak, e-Emphasys, Dynamics. Reads customer + unit history, writes tickets, opens parts orders, updates dispatch. No middleware, no Zapier hacks.</p>
+        <div class="more">↗ See all 14 integrations</div>
+      </div>
+      <div class="feature">
+        <div class="ico">04</div>
+        <h3>Recognizes your fleet</h3>
+        <p>Phone number → customer → unit list. Ask "is the silver Hyster down again?" — LotTech knows it's H-227, last serviced 11 days ago, recurring hydraulic issue.</p>
+        <div class="more">↗ Memory · fleet graph</div>
+      </div>
+      <div class="feature">
+        <div class="ico">05</div>
+        <h3>Dispatch &amp; tech paging</h3>
+        <p>Pages on-call techs over SMS or radio. Routes by skill (electrical, hydraulic, propane), territory, and current ticket load. Reads the response back to the customer.</p>
+        <div class="more">↗ On-call rotations · skill routing</div>
+      </div>
+      <div class="feature">
+        <div class="ico">06</div>
+        <h3>Every call, recorded &amp; logged</h3>
+        <p>Searchable transcripts, audio, and DMS write payloads. Export to your QA process, dispute hold, or warranty claim. Compliance-ready retention controls.</p>
+        <div class="more">↗ Retention · search · export</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── Integrations ───────── -->
+<section id="integrations" class="integrations">
+  <div class="integ-inner">
+    <div>
+      <div class="section-tag">// integrations</div>
+      <h2 class="section-title" style="margin-bottom:14px;">Native to the DMS you already run.</h2>
+      <p class="section-desc">No data warehouse layer. No "sync nightly" caveats. LotTech reads and writes your DMS in real time.</p>
+      <div style="margin-top:24px;"><a href="#" class="btn">View all 14 integrations <span class="arrow">→</span></a></div>
+    </div>
+    <div class="integ-grid">
+      <div class="integ-cell">
+        <div class="integ-name">CDK Global</div>
+        <div class="integ-tag">heavy-truck</div>
+        <div class="live-dot"></div>
+      </div>
+      <div class="integ-cell">
+        <div class="integ-name">ProCede</div>
+        <div class="integ-tag">forklift</div>
+        <div class="live-dot"></div>
+      </div>
+      <div class="integ-cell">
+        <div class="integ-name">Karmak</div>
+        <div class="integ-tag">truck / equip</div>
+        <div class="live-dot"></div>
+      </div>
+      <div class="integ-cell">
+        <div class="integ-name">e-Emphasys</div>
+        <div class="integ-tag">heavy-equip</div>
+        <div class="live-dot"></div>
+      </div>
+      <div class="integ-cell">
+        <div class="integ-name">DealerCenter</div>
+        <div class="integ-tag">used-equip</div>
+        <div class="live-dot"></div>
+      </div>
+      <div class="integ-cell">
+        <div class="integ-name">Dynamics F&amp;O</div>
+        <div class="integ-tag">enterprise</div>
+        <div class="live-dot"></div>
+      </div>
+      <div class="integ-cell">
+        <div class="integ-name">NetSuite</div>
+        <div class="integ-tag">erp</div>
+        <div class="live-dot"></div>
+      </div>
+      <div class="integ-cell">
+        <div class="integ-name">Twilio · SIP</div>
+        <div class="integ-tag">telephony</div>
+        <div class="live-dot"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── Quote ───────── -->
+<section class="quote">
+  <div class="quote-inner">
+    <div class="section-tag" style="margin-bottom:24px;">// what a service manager said</div>
+    <p class="quote-text">
+      "We were missing about <span class="accent">38% of after-hours service calls</span>. Most of those went to a competitor by morning. LotTech caught everything in the first month. The system paid for itself in the first week of January."
+    </p>
+    <div class="quote-by">
+      <div class="quote-avatar"></div>
+      <div>
+        <div class="name">Service Manager</div>
+        <div class="role">Mid-size forklift dealer · 5 yards · 28 techs</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── CTA ───────── -->
+<section id="cta" class="cta">
+  <div class="cta-inner">
+    <div>
+      <h2 class="cta-title">Stop letting the <span class="accent">service phone</span> ring out.</h2>
+      <p class="cta-sub">15-minute call with our team. We'll plug into your DMS sandbox and give you a live demo line by end of week. No procurement gauntlet.</p>
+    </div>
+    <div class="cta-actions">
+      <a href="#" class="btn btn-primary">Book a demo <span class="arrow">→</span></a>
+      <a href="#" class="btn">Read the docs</a>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── Footer ───────── -->
+<footer>
+  <div class="foot-inner">
+    <div class="foot-mark">
+      <span class="brand-mark">L</span>
+      <span>LotTech &copy; 2026 — Voice AI for service-and-parts dispatch.</span>
+    </div>
+    <div class="foot-cols">
+      <a href="#">Product</a>
+      <a href="#">Docs</a>
+      <a href="#">Status</a>
+      <a href="#">SOC 2</a>
+      <a href="#">Contact</a>
+    </div>
+  </div>
+</footer>
+
+<!-- variant compare bar -->
+<div class="compare">
+  <a href="../index.html">All</a>
+  <a href="../v1-dispatch/index.html">V1</a>
+  <a href="../v2-machine/index.html">V2</a>
+  <a href="../v3-editorial/index.html">V3</a>
+  <a class="current">V4 / System</a>
+</div>
+
+</body>
+</html>

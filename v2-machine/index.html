@@ -1,0 +1,2288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LotTech — Voice AI for Service & Parts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #050507;
+  --bg-2: #0B0B10;
+  --bg-3: #14141C;
+  --ink: #FFFFFF;
+  --ink-soft: rgba(255,255,255,0.72);
+  --ink-mute: rgba(255,255,255,0.42);
+  --line: rgba(255,255,255,0.12);
+  --orange: #FF5722;
+  --orange-glow: rgba(255,87,34,0.35);
+  --chrome: linear-gradient(180deg, #FFFFFF 0%, #C8CDD6 50%, #5D6770 100%);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 400; overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  position: relative;
+  cursor: none;
+}
+::selection { background: var(--orange); color: var(--ink); }
+
+body::before {
+  content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 200;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.04 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  opacity: 0.4; mix-blend-mode: screen;
+}
+
+/* magnetic cursor */
+.cursor {
+  position: fixed; pointer-events: none; z-index: 9999;
+  width: 14px; height: 14px;
+  border-radius: 50%; background: var(--orange);
+  transform: translate(-50%, -50%);
+  transition: transform 0.15s ease-out, width 0.2s, height 0.2s, background 0.2s;
+  mix-blend-mode: difference;
+}
+.cursor.hover { width: 56px; height: 56px; background: var(--ink); }
+.cursor-ring {
+  position: fixed; pointer-events: none; z-index: 9998;
+  width: 32px; height: 32px;
+  border-radius: 50%; border: 1px solid rgba(255,255,255,0.4);
+  transform: translate(-50%, -50%);
+  transition: transform 0.4s ease-out, width 0.3s, height 0.3s;
+}
+.cursor-ring.hover { width: 80px; height: 80px; border-color: var(--orange); }
+@media (hover: none), (pointer: coarse) {
+  body { cursor: auto; }
+  .cursor, .cursor-ring { display: none; }
+}
+
+/* scroll progress */
+.scroll-prog {
+  position: fixed; top: 0; left: 0; right: 0;
+  height: 2px; z-index: 250;
+  background: rgba(255,87,34,0.12);
+}
+.scroll-prog .fill {
+  height: 100%; width: 0%;
+  background: var(--orange);
+  box-shadow: 0 0 8px var(--orange);
+  transition: width 0.05s linear;
+}
+
+/* nav */
+nav.top {
+  position: fixed; top: 2px; left: 0; right: 0;
+  z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 20px 32px;
+  backdrop-filter: blur(20px) saturate(150%);
+  background: rgba(5,5,7,0.6);
+  border-bottom: 1px solid var(--line);
+}
+.brand {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 800; font-size: 22px;
+  letter-spacing: -0.04em;
+  display: flex; align-items: center; gap: 10px;
+}
+.brand .glyph {
+  width: 24px; height: 24px;
+  background: var(--orange);
+  display: inline-block;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  animation: spinSlow 8s linear infinite;
+}
+@keyframes spinSlow { to { transform: rotate(360deg); } }
+nav .links { display: flex; gap: 36px; font-size: 14px; }
+nav .links a {
+  color: var(--ink-soft); text-decoration: none;
+  transition: color 0.2s; position: relative;
+}
+nav .links a:hover, nav .links a.active { color: var(--ink); }
+nav .links a::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: -6px;
+  height: 1px; background: var(--orange); transform: scaleX(0);
+  transform-origin: left; transition: transform 0.3s;
+}
+nav .links a:hover::after, nav .links a.active::after { transform: scaleX(1); }
+nav .cta {
+  background: var(--ink); color: var(--bg);
+  padding: 10px 22px; border-radius: 999px;
+  font-size: 13px; font-weight: 500;
+  text-decoration: none; transition: all 0.2s;
+}
+nav .cta:hover { background: var(--orange); color: var(--ink); }
+
+/* hero */
+.hero {
+  position: relative;
+  min-height: 100vh;
+  padding: 120px 32px 80px;
+  display: flex; flex-direction: column; justify-content: center;
+  overflow: hidden;
+}
+#bg-canvas { position: absolute; inset: 0; z-index: 0; }
+.hero::after {
+  content: '';
+  position: absolute; inset: 0; z-index: 1;
+  background:
+    radial-gradient(ellipse at 50% 50%, transparent 30%, var(--bg) 90%),
+    linear-gradient(180deg, transparent 60%, var(--bg) 100%);
+  pointer-events: none;
+}
+.hero-inner {
+  position: relative; z-index: 2;
+  max-width: 1400px; margin: 0 auto; width: 100%;
+}
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 12px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  text-transform: uppercase; letter-spacing: 0.18em;
+  color: var(--orange);
+  border: 1px solid var(--orange);
+  padding: 8px 16px; border-radius: 999px;
+  margin-bottom: 32px;
+  animation: fadeUp 0.8s 0.1s both;
+}
+.eyebrow .ring {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--orange);
+  box-shadow: 0 0 8px var(--orange);
+  animation: blink 1.4s infinite;
+}
+@keyframes blink { 50% { opacity: 0.3; } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+h1.headline {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 700;
+  font-size: clamp(60px, 10vw, 180px);
+  line-height: 0.88;
+  letter-spacing: -0.045em;
+  max-width: 14ch;
+  margin-bottom: 32px;
+}
+h1.headline .row { display: block; animation: fadeUp 1s both; }
+h1.headline .row:nth-child(1) { animation-delay: 0.2s; }
+h1.headline .row:nth-child(2) { animation-delay: 0.35s; }
+h1.headline .row:nth-child(2) em {
+  font-style: italic; font-weight: 400;
+  background: var(--chrome);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+h1.headline .row:nth-child(3) { animation-delay: 0.5s; color: var(--ink-mute); }
+
+.hero-sub {
+  max-width: 600px;
+  font-size: 19px; line-height: 1.5;
+  color: var(--ink-soft);
+  margin-bottom: 40px;
+  animation: fadeUp 0.8s 0.7s both;
+}
+.hero-actions { display: flex; gap: 14px; animation: fadeUp 0.8s 0.85s both; }
+.btn-1 {
+  background: var(--orange); color: var(--ink);
+  padding: 16px 28px; border-radius: 999px;
+  font-size: 15px; font-weight: 500;
+  text-decoration: none;
+  display: inline-flex; align-items: center; gap: 10px;
+  transition: all 0.2s;
+  border: 1px solid var(--orange);
+  cursor: pointer;
+}
+.btn-1:hover { background: transparent; color: var(--orange); }
+.btn-1 .arr { transition: transform 0.2s; }
+.btn-1:hover .arr { transform: translateX(4px); }
+.btn-2 {
+  background: transparent; color: var(--ink);
+  border: 1px solid var(--line);
+  padding: 16px 28px; border-radius: 999px;
+  font-size: 15px; font-weight: 500;
+  text-decoration: none; display: inline-flex; align-items: center; gap: 10px;
+  transition: all 0.2s; cursor: pointer;
+}
+.btn-2:hover { border-color: var(--ink); }
+
+.hero-meta {
+  position: absolute;
+  bottom: 32px; left: 32px; right: 32px;
+  display: flex; justify-content: space-between; align-items: end;
+  z-index: 3;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--ink-mute);
+}
+.hero-meta .col span { display: block; color: var(--ink); font-size: 22px; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; letter-spacing: -0.02em; margin-top: 4px; text-transform: none; }
+.hero-meta .scroll-cue {
+  position: absolute; right: 0; top: -8px;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  font-size: 10px; letter-spacing: 0.3em;
+}
+.hero-meta .scroll-cue .line {
+  display: inline-block; width: 1px; height: 32px; background: var(--ink-mute);
+  animation: scrollCue 1.8s infinite;
+}
+@keyframes scrollCue { 0%, 100% { opacity: 0.3; transform: scaleY(0.6); transform-origin: top; } 50% { opacity: 1; transform: scaleY(1); } }
+
+/* logo strip */
+section.logos {
+  padding: 48px 32px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; gap: 48px;
+  overflow: hidden;
+}
+.logos-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--ink-mute);
+  white-space: nowrap; flex-shrink: 0;
+}
+.logos-track {
+  display: flex; gap: 64px;
+  animation: marquee 28s linear infinite;
+  white-space: nowrap;
+}
+.logos-track span {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 700; font-size: 22px;
+  color: var(--ink-soft);
+  letter-spacing: -0.02em; opacity: 0.6;
+  transition: all 0.2s;
+}
+.logos-track span:hover { opacity: 1; color: var(--orange); }
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+/* features */
+section.features {
+  padding: 160px 32px;
+  max-width: 1500px; margin: 0 auto;
+}
+.section-eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px; text-transform: uppercase; letter-spacing: 0.2em;
+  color: var(--orange); margin-bottom: 24px;
+}
+.section-title {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 700;
+  font-size: clamp(44px, 5.5vw, 96px);
+  line-height: 0.92; letter-spacing: -0.035em;
+  max-width: 16ch; margin-bottom: 80px;
+}
+.section-title em { font-style: italic; font-weight: 400; color: var(--ink-mute); }
+
+.bento {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  grid-auto-rows: 200px;
+  gap: 16px;
+}
+.cell {
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 32px;
+  position: relative; overflow: hidden;
+  transition: border-color 0.3s, transform 0.3s;
+  transform-style: preserve-3d;
+}
+.cell:hover { border-color: rgba(255,255,255,0.3); }
+.cell .num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--ink-mute);
+  letter-spacing: 0.15em; text-transform: uppercase;
+}
+.cell h3 {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 700;
+  font-size: clamp(28px, 2.6vw, 44px);
+  line-height: 1; letter-spacing: -0.025em;
+  margin: 12px 0 16px;
+}
+.cell p { color: var(--ink-soft); font-size: 16px; line-height: 1.5; max-width: 50ch; }
+
+.cell.span-3 { grid-column: span 3; grid-row: span 2; }
+.cell.span-3-1 { grid-column: span 3; grid-row: span 1; }
+.cell.span-2-2 { grid-column: span 2; grid-row: span 2; }
+.cell.span-2-1 { grid-column: span 2; grid-row: span 1; }
+.cell.span-4-1 { grid-column: span 4; grid-row: span 1; }
+
+.cell.viz { background: linear-gradient(135deg, var(--bg-2), var(--bg-3)); }
+.cell.viz .stat-big {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 700;
+  font-size: clamp(72px, 8vw, 156px);
+  line-height: 0.88; letter-spacing: -0.05em;
+  background: var(--chrome);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-variant-numeric: tabular-nums;
+}
+.cell.orange {
+  background: linear-gradient(135deg, var(--orange), #C73E18);
+  color: var(--ink); border-color: var(--orange);
+}
+.cell.orange h3 { color: var(--ink); }
+.cell.orange p { color: rgba(255,255,255,0.9); }
+.cell.orange .num { color: rgba(255,255,255,0.7); }
+
+.cell.live {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+}
+.cell.live .live-dot {
+  width: 8px; height: 8px; border-radius: 50%; background: var(--orange);
+  display: inline-block; animation: blink 1.4s infinite; margin-right: 6px;
+  box-shadow: 0 0 8px var(--orange);
+}
+.cell.live .ts { color: var(--ink-mute); display: block; margin-bottom: 4px; }
+.cell.live .speaker { color: var(--orange); }
+.cell.live .text { color: var(--ink-soft); display: block; margin-bottom: 12px; }
+
+/* GLOBE SECTION */
+section.globe {
+  padding: 160px 0 0;
+  position: relative;
+  overflow: hidden;
+  border-top: 1px solid var(--line);
+}
+.globe-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 80px;
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+.globe-text { padding-top: 40px; }
+.globe-text h2 {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 700;
+  font-size: clamp(40px, 5vw, 88px);
+  line-height: 0.92; letter-spacing: -0.04em;
+  margin-bottom: 32px;
+}
+.globe-text h2 em {
+  font-style: italic; font-weight: 400;
+  background: var(--chrome);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.globe-text p {
+  font-size: 18px; line-height: 1.5;
+  color: var(--ink-soft); margin-bottom: 32px;
+  max-width: 480px;
+}
+.globe-stats {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  border-top: 1px solid var(--line);
+  padding-top: 32px;
+}
+.globe-stats .s {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase;
+  color: var(--ink-mute);
+}
+.globe-stats .s span {
+  display: block;
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 700;
+  font-size: 48px; color: var(--ink);
+  letter-spacing: -0.03em; line-height: 1;
+  margin-bottom: 6px; text-transform: none;
+  font-variant-numeric: tabular-nums;
+}
+.globe-stats .s span em { color: var(--orange); font-style: normal; }
+.globe-canvas-wrap {
+  height: 600px; position: relative;
+}
+#globe-canvas { width: 100%; height: 100%; display: block; }
+.globe-pulse {
+  position: absolute;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase;
+  color: var(--orange);
+  pointer-events: none;
+  border-left: 2px solid var(--orange);
+  padding: 4px 12px;
+  background: rgba(5,5,7,0.6);
+  backdrop-filter: blur(4px);
+  white-space: nowrap;
+}
+
+/* VIN DECODER */
+section.vin {
+  padding: 160px 32px;
+  max-width: 1500px; margin: 0 auto;
+}
+.vin-head { display: flex; justify-content: space-between; align-items: end; gap: 32px; margin-bottom: 64px; }
+.vin-head h2 {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 700;
+  font-size: clamp(40px, 5vw, 88px);
+  line-height: 0.92; letter-spacing: -0.04em;
+  max-width: 16ch;
+}
+.vin-head h2 em {
+  font-style: italic; font-weight: 400;
+  background: var(--chrome);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.vin-head .right {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--ink-mute); text-align: right; max-width: 320px; line-height: 1.7;
+}
+.vin-grid {
+  display: grid; grid-template-columns: 1fr 1.3fr;
+  gap: 48px; align-items: stretch;
+}
+.vin-controls {
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 40px;
+}
+.vin-controls h3 {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 700;
+  font-size: 32px;
+  letter-spacing: -0.025em;
+  margin-bottom: 16px;
+}
+.vin-controls p { font-size: 15px; color: var(--ink-soft); margin-bottom: 24px; line-height: 1.5; }
+.vin-input-row { display: flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: var(--bg); }
+.vin-input-row input {
+  flex: 1; background: transparent; border: none;
+  color: var(--ink);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px; padding: 14px 20px;
+  letter-spacing: 0.1em; outline: none; text-transform: uppercase;
+}
+.vin-input-row input::placeholder { color: var(--ink-mute); }
+.vin-input-row button {
+  background: var(--orange); color: var(--ink); border: none;
+  font-size: 13px; font-weight: 500;
+  padding: 14px 24px; cursor: pointer;
+  transition: background 0.2s;
+}
+.vin-input-row button:hover { background: var(--ink); color: var(--orange); }
+.vin-presets { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+.vin-presets button {
+  background: transparent;
+  border: 1px solid var(--line); color: var(--ink-soft);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; padding: 6px 14px;
+  border-radius: 999px; cursor: pointer;
+  transition: all 0.2s;
+}
+.vin-presets button:hover { border-color: var(--orange); color: var(--orange); }
+.vin-data {
+  margin-top: 32px;
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 16px 32px;
+  font-family: 'JetBrains Mono', monospace;
+}
+.vin-data .field { font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-mute); margin-bottom: 4px; }
+.vin-data .val { font-size: 16px; font-weight: 700; color: var(--ink); }
+.vin-data .val.orange { color: var(--orange); }
+.vin-3d-wrap {
+  background: linear-gradient(135deg, var(--bg-2), var(--bg-3));
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  position: relative;
+  overflow: hidden;
+  min-height: 480px;
+}
+#vin-canvas-2 { width: 100%; height: 100%; display: block; }
+.vin-3d-label {
+  position: absolute; top: 24px; left: 24px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--orange);
+  display: flex; align-items: center; gap: 8px;
+}
+.vin-3d-label .pulse {
+  width: 6px; height: 6px; border-radius: 50%; background: var(--orange);
+  box-shadow: 0 0 8px var(--orange);
+  animation: blink 1.4s infinite;
+}
+.vin-3d-stats {
+  position: absolute; bottom: 24px; left: 24px; right: 24px;
+  display: flex; justify-content: space-between; gap: 16px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase;
+  color: var(--ink-mute);
+}
+.vin-3d-stats span { color: var(--ink); }
+
+/* ROI CALCULATOR */
+section.roi {
+  padding: 160px 32px;
+  border-top: 1px solid var(--line);
+  background: linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%);
+  position: relative;
+  overflow: hidden;
+}
+section.roi::before {
+  content: '';
+  position: absolute; inset: 0; pointer-events: none;
+  background-image:
+    radial-gradient(circle at 80% 30%, rgba(255,87,34,0.08), transparent 50%);
+}
+.roi-wrap { max-width: 1500px; margin: 0 auto; position: relative; }
+.roi-head { margin-bottom: 64px; }
+.roi-head h2 {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 700;
+  font-size: clamp(40px, 5vw, 88px);
+  line-height: 0.92; letter-spacing: -0.04em;
+  margin-bottom: 16px;
+}
+.roi-head h2 em {
+  font-style: italic; font-weight: 400;
+  background: var(--chrome);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.roi-head p {
+  font-size: 18px; color: var(--ink-soft);
+  max-width: 560px; line-height: 1.5;
+}
+.roi-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 48px; align-items: center;
+}
+.roi-controls-2 {
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 40px;
+}
+.roi-control { margin-bottom: 28px; }
+.roi-control:last-child { margin-bottom: 0; }
+.roi-control .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.roi-control .label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--ink-mute);
+}
+.roi-control .val {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 700; font-size: 28px;
+  color: var(--ink); letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.roi-control input[type=range] {
+  -webkit-appearance: none; width: 100%; height: 4px;
+  background: var(--line); outline: none;
+  border-radius: 999px;
+}
+.roi-control input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 22px; height: 22px;
+  background: var(--orange);
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  cursor: grab;
+  box-shadow: 0 0 16px var(--orange-glow);
+}
+.roi-control input[type=range]::-moz-range-thumb {
+  width: 22px; height: 22px;
+  background: var(--orange);
+  border: 3px solid var(--ink);
+  border-radius: 50%; cursor: grab;
+}
+.roi-control .ticks { display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--ink-mute); margin-top: 8px; letter-spacing: 0.1em; }
+.roi-out {
+  text-align: left;
+}
+.roi-out .lede {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--orange); margin-bottom: 16px;
+}
+.roi-out .big {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 700;
+  font-size: clamp(72px, 9vw, 168px);
+  line-height: 0.88; letter-spacing: -0.05em;
+  background: var(--chrome);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-variant-numeric: tabular-nums;
+}
+.roi-out .big small {
+  display: block; font-size: 0.22em;
+  color: var(--ink-mute); -webkit-text-fill-color: var(--ink-mute);
+  background: none;
+  letter-spacing: 0.05em; margin-top: -8px;
+  font-family: 'JetBrains Mono', monospace; text-transform: uppercase;
+}
+.roi-out .breakdown {
+  margin-top: 32px;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+  border-top: 1px solid var(--line);
+  padding-top: 24px;
+}
+.roi-out .breakdown div {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase;
+  color: var(--ink-mute);
+}
+.roi-out .breakdown div span {
+  display: block;
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 700; font-size: 32px;
+  color: var(--ink); letter-spacing: -0.02em;
+  margin-top: 4px; line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* roles */
+section.roles {
+  padding: 0 32px 160px;
+  max-width: 1500px; margin: 0 auto;
+}
+.role-cards {
+  display: grid; grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+.role-card {
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 40px;
+  position: relative; overflow: hidden;
+  transition: all 0.3s;
+}
+.role-card:hover { border-color: var(--orange); transform: translateY(-2px); }
+.role-card .badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--orange); margin-bottom: 24px;
+  display: inline-block;
+  padding: 6px 12px; border: 1px solid var(--orange); border-radius: 999px;
+}
+.role-card h3 {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 700;
+  font-size: clamp(40px, 4vw, 64px);
+  letter-spacing: -0.035em; line-height: 0.95;
+  margin-bottom: 20px;
+}
+.role-card p { color: var(--ink-soft); font-size: 17px; line-height: 1.5; margin-bottom: 28px; }
+.role-card ul { list-style: none; }
+.role-card li {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+  display: flex; align-items: center; gap: 12px;
+}
+.role-card li::before { content: ''; width: 6px; height: 6px; background: var(--orange); border-radius: 50%; }
+
+/* SCROLL-SCRUBBED TIMELINE */
+section.timeline {
+  padding: 0 32px 160px;
+  max-width: 1500px; margin: 0 auto;
+}
+.tl-head { margin-bottom: 32px; }
+.tl-head h2 {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 700;
+  font-size: clamp(40px, 5vw, 88px);
+  line-height: 0.92; letter-spacing: -0.04em;
+}
+.tl-head h2 em {
+  font-style: italic; font-weight: 400;
+  background: var(--chrome);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.tl-stage {
+  position: relative;
+  height: 200vh;
+}
+.tl-pin {
+  position: sticky; top: 100px;
+  height: calc(100vh - 100px);
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 64px; align-items: center;
+}
+.tl-left {
+  font-family: 'JetBrains Mono', monospace;
+}
+.tl-left .ts {
+  font-size: clamp(72px, 12vw, 200px);
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 700;
+  line-height: 0.85; letter-spacing: -0.05em;
+  color: var(--orange);
+  font-variant-numeric: tabular-nums;
+}
+.tl-left .name {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 700;
+  font-size: clamp(32px, 3.6vw, 56px);
+  line-height: 1; letter-spacing: -0.025em;
+  margin-top: 8px; color: var(--ink);
+}
+.tl-left .desc {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  margin-top: 24px;
+  max-width: 500px;
+  font-weight: 400;
+}
+.tl-left .stat {
+  margin-top: 32px;
+  font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--orange);
+  border-top: 1px solid rgba(255,87,34,0.3);
+  padding-top: 16px;
+  max-width: 320px;
+}
+.tl-segs { display: flex; gap: 12px; margin-top: 40px; }
+.tl-segs .seg {
+  flex: 1; height: 4px; background: var(--line);
+  border-radius: 999px; overflow: hidden; position: relative;
+}
+.tl-segs .seg.active::after {
+  content: ''; position: absolute; left: 0; top: 0;
+  width: var(--p, 0%); height: 100%; background: var(--orange);
+}
+.tl-segs .seg.done::after { content: ''; position: absolute; inset: 0; background: var(--orange); }
+.tl-right {
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 24px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  height: 480px;
+  display: flex; flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+.tl-right .head {
+  display: flex; justify-content: space-between;
+  font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--ink-mute);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+}
+.tl-right .head .dot {
+  display: inline-block; width: 6px; height: 6px;
+  background: var(--orange); border-radius: 50%;
+  margin-right: 6px;
+  animation: blink 1.4s infinite;
+}
+.tl-body { flex: 1; overflow: hidden; }
+.tl-body .line { margin-bottom: 6px; opacity: 0; transition: opacity 0.3s; }
+.tl-body .line.shown { opacity: 1; }
+.tl-body .line.in { color: var(--orange); }
+.tl-body .line.out { color: rgba(122,255,224,0.95); }
+.tl-body .line.ok { color: var(--ink); }
+.tl-body .line.muted { color: var(--ink-mute); }
+.tl-body .line.red { color: var(--orange); font-weight: 700; }
+.tl-wave { display: flex; gap: 2px; height: 28px; align-items: center; margin-top: 12px; border-top: 1px solid var(--line); padding-top: 12px; }
+.tl-wave .bar { flex: 1; background: var(--orange); height: 6px; transition: height 0.15s; }
+
+/* COMPARE SLIDER */
+section.compare {
+  padding: 160px 32px;
+  border-top: 1px solid var(--line);
+  background: var(--bg-2);
+}
+.compare-wrap { max-width: 1500px; margin: 0 auto; }
+.compare-head { margin-bottom: 32px; }
+.compare-head h2 {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 700;
+  font-size: clamp(40px, 5vw, 88px);
+  line-height: 0.92; letter-spacing: -0.04em;
+}
+.compare-head h2 em { color: var(--orange); font-style: italic; font-weight: 400; }
+.compare-head p { color: var(--ink-soft); font-size: 16px; margin-top: 16px; max-width: 560px; }
+.compare-frame {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--bg);
+  height: 540px; overflow: hidden;
+  user-select: none;
+  cursor: ew-resize;
+  margin-top: 32px;
+}
+.compare-side {
+  position: absolute; inset: 0;
+  padding: 48px;
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+.compare-after { clip-path: inset(0 0 0 var(--split, 50%)); }
+.compare-before { clip-path: inset(0 calc(100% - var(--split, 50%)) 0 0); }
+.compare-side .badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase;
+  padding: 6px 14px; border-radius: 999px;
+  width: fit-content;
+}
+.compare-before .badge { background: var(--ink-mute); color: var(--bg); }
+.compare-after .badge { background: var(--orange); color: var(--ink); }
+.compare-side h4 {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 700;
+  font-size: clamp(36px, 4.4vw, 72px);
+  line-height: 0.95; letter-spacing: -0.035em;
+  margin-top: 16px;
+}
+.compare-before h4 { color: var(--ink-mute); }
+.compare-after h4 { color: var(--ink); }
+.compare-after h4 em { color: var(--orange); font-style: italic; font-weight: 400; }
+.compare-side .stats {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px; letter-spacing: 0.05em;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.compare-side .stats .row {
+  display: flex; justify-content: space-between;
+  padding-bottom: 8px; border-bottom: 1px solid var(--line);
+}
+.compare-before .stats { color: var(--ink-mute); }
+.compare-after .stats { color: var(--ink); }
+.compare-after .stats .row span:last-child { color: var(--orange); font-weight: 700; }
+.compare-handle {
+  position: absolute; top: 0; bottom: 0;
+  width: 2px; left: var(--split, 50%); transform: translateX(-50%);
+  background: var(--orange); z-index: 3;
+  pointer-events: none; box-shadow: 0 0 16px var(--orange-glow);
+}
+.compare-handle::before {
+  content: '◀  ▶';
+  position: absolute;
+  top: 50%; left: 50%; transform: translate(-50%, -50%);
+  background: var(--orange); color: var(--ink);
+  border-radius: 999px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px; padding: 8px 14px;
+  letter-spacing: 0.3em; white-space: nowrap;
+}
+.compare-hint {
+  text-align: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--orange); margin-top: 16px;
+}
+
+/* testimonial */
+section.testimonial {
+  padding: 0 32px 160px;
+  max-width: 1500px; margin: 0 auto;
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 80px; align-items: center;
+  padding-top: 160px;
+}
+.test-card {
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 48px; position: relative;
+}
+.test-card .qmark {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 120px; line-height: 0.5;
+  color: var(--orange);
+  position: absolute; top: 32px; right: 40px;
+  opacity: 0.4;
+}
+.test-card .quote {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 500;
+  font-size: clamp(22px, 2vw, 32px);
+  line-height: 1.3; letter-spacing: -0.02em;
+  margin-bottom: 32px;
+}
+.test-card .quote em { font-style: italic; color: var(--orange); font-weight: 400; }
+.test-card .author { display: flex; align-items: center; gap: 16px; }
+.test-card .avatar {
+  width: 48px; height: 48px; border-radius: 50%;
+  background: var(--chrome);
+}
+.test-card .author .name { font-weight: 700; font-size: 16px; }
+.test-card .author .role { font-size: 13px; color: var(--ink-mute); margin-top: 2px; }
+
+.test-stats { display: flex; flex-direction: column; gap: 24px; }
+.test-stats .stat-row {
+  display: flex; justify-content: space-between; align-items: end;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--line);
+}
+.test-stats .stat-row .label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase;
+  color: var(--ink-mute); max-width: 200px;
+}
+.test-stats .stat-row .v {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 700;
+  font-size: clamp(40px, 4vw, 64px);
+  letter-spacing: -0.04em; line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.test-stats .stat-row .v em { font-style: italic; font-weight: 400; color: var(--ink-mute); font-size: 0.5em; }
+
+/* FAQ */
+section.faq {
+  padding: 160px 32px;
+  max-width: 1100px; margin: 0 auto;
+}
+.faq-head { margin-bottom: 56px; }
+.faq-head h2 {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 700;
+  font-size: clamp(44px, 5.6vw, 96px);
+  line-height: 0.92; letter-spacing: -0.04em;
+}
+.faq-head h2 em { color: var(--orange); font-style: italic; font-weight: 400; }
+.faq-list { border-top: 1px solid var(--line); }
+.faq-item { border-bottom: 1px solid var(--line); cursor: pointer; }
+.faq-item summary {
+  list-style: none;
+  padding: 28px 0;
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 24px;
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 700; font-size: clamp(20px, 2.2vw, 28px);
+  color: var(--ink); letter-spacing: -0.02em;
+  transition: color 0.2s;
+}
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary:hover { color: var(--orange); }
+.faq-item summary .toggle {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 24px; color: var(--orange);
+  transition: transform 0.3s;
+}
+.faq-item[open] summary .toggle { transform: rotate(45deg); }
+.faq-item .answer {
+  padding-bottom: 28px;
+  font-size: 17px; line-height: 1.55;
+  color: var(--ink-soft); max-width: 80ch;
+}
+.faq-item .answer code {
+  font-family: 'JetBrains Mono', monospace;
+  background: rgba(255,87,34,0.1);
+  border: 1px solid rgba(255,87,34,0.2);
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 0.85em; color: var(--ink);
+}
+
+/* CTA */
+section.cta {
+  position: relative;
+  padding: 160px 32px;
+  text-align: center;
+  overflow: hidden;
+  border-top: 1px solid var(--line);
+}
+section.cta::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at center, var(--orange-glow), transparent 60%);
+  pointer-events: none;
+}
+.cta-inner { position: relative; z-index: 2; max-width: 1100px; margin: 0 auto; }
+.cta h2 {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 700;
+  font-size: clamp(72px, 11vw, 220px);
+  line-height: 0.88; letter-spacing: -0.05em;
+  margin-bottom: 32px;
+}
+.cta h2 em {
+  font-style: italic; font-weight: 400;
+  background: var(--chrome);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.cta p {
+  font-size: 19px; color: var(--ink-soft);
+  max-width: 600px; margin: 0 auto 40px; line-height: 1.5;
+}
+.cta-actions { display: flex; gap: 14px; justify-content: center; }
+
+/* sticky CTA */
+.sticky-cta {
+  position: fixed;
+  bottom: 24px; left: 24px; right: 24px;
+  background: rgba(11,11,16,0.92);
+  backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 12px 20px;
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 16px; z-index: 80;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  transform: translateY(140%);
+  transition: transform 0.5s cubic-bezier(.2,.9,.2,1);
+  max-width: 880px;
+  margin: 0 auto;
+}
+.sticky-cta.show { transform: translateY(0); }
+.sticky-cta .left {
+  display: flex; align-items: center; gap: 12px;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--ink); flex: 1;
+}
+.sticky-cta .left .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--orange); animation: blink 1.4s infinite; box-shadow: 0 0 8px var(--orange); }
+.sticky-cta .left strong { color: var(--orange); font-weight: 700; }
+.sticky-cta .right { display: flex; gap: 8px; }
+.sticky-cta .right a {
+  background: var(--orange); color: var(--ink);
+  padding: 8px 18px; border-radius: 999px; text-decoration: none;
+  font-weight: 500; letter-spacing: 0.1em; font-size: 11px;
+  text-transform: uppercase; transition: all 0.2s;
+}
+.sticky-cta .right a:hover { background: var(--ink); color: var(--orange); }
+.sticky-cta .right .close {
+  background: transparent; color: var(--ink-mute);
+  border: 1px solid var(--line);
+  padding: 6px 10px; border-radius: 999px;
+  cursor: pointer; font-size: 14px;
+}
+.sticky-cta .right .close:hover { color: var(--ink); border-color: var(--ink); }
+
+footer {
+  padding: 64px 32px 32px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+footer .row {
+  display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 48px;
+  padding-bottom: 48px;
+  border-bottom: 1px solid var(--line);
+}
+footer h5 {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--ink-mute); margin-bottom: 16px;
+}
+footer ul { list-style: none; }
+footer li { padding: 6px 0; }
+footer a { color: var(--ink-soft); text-decoration: none; transition: color 0.2s; }
+footer a:hover { color: var(--ink); }
+footer .brand-col .brand { margin-bottom: 16px; }
+footer .brand-col p { color: var(--ink-soft); max-width: 320px; line-height: 1.5; }
+footer .legal {
+  margin-top: 24px;
+  display: flex; justify-content: space-between;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase;
+  color: var(--ink-mute);
+}
+
+@media (max-width: 1100px) {
+  .bento { grid-template-columns: repeat(2, 1fr); grid-auto-rows: auto; }
+  .cell.span-3, .cell.span-3-1, .cell.span-2-2, .cell.span-2-1, .cell.span-4-1 { grid-column: span 2; grid-row: auto; }
+  .role-cards { grid-template-columns: 1fr; }
+  .globe-grid { grid-template-columns: 1fr; }
+  .globe-canvas-wrap { height: 420px; }
+  .vin-grid { grid-template-columns: 1fr; }
+  .vin-3d-wrap { min-height: 360px; }
+  .roi-grid { grid-template-columns: 1fr; gap: 32px; }
+  .tl-pin { grid-template-columns: 1fr; gap: 24px; position: static; height: auto; }
+  .tl-stage { height: auto; }
+  .tl-right { height: 380px; }
+  section.testimonial { grid-template-columns: 1fr; gap: 48px; }
+  footer .row { grid-template-columns: 1fr 1fr; }
+  .vin-head { flex-direction: column; align-items: start; }
+  .vin-head .right { text-align: left; }
+}
+@media (max-width: 700px) {
+  nav .links { display: none; }
+  .bento { grid-template-columns: 1fr; }
+  .cell.span-3, .cell.span-3-1, .cell.span-2-2, .cell.span-2-1, .cell.span-4-1 { grid-column: span 1; }
+  footer .row { grid-template-columns: 1fr; }
+  .compare-frame { height: 600px; }
+  .compare-side { padding: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.001s !important; transition-duration: 0.001s !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+<div class="scroll-prog"><div class="fill" id="scroll-fill"></div></div>
+
+<canvas id="bg-canvas"></canvas>
+
+<nav class="top">
+  <div class="brand">
+    <span class="glyph"></span>
+    <span>LotTech</span>
+  </div>
+  <div class="links" id="navlinks">
+    <a href="#features">Product</a>
+    <a href="#globe">Live</a>
+    <a href="#vin">Decoder</a>
+    <a href="#roi">ROI</a>
+    <a href="#roles">For Teams</a>
+    <a href="#how">How</a>
+    <a href="#proof">Customers</a>
+    <a href="#faq">FAQ</a>
+  </div>
+  <a class="cta" href="#demo">Book demo →</a>
+</nav>
+
+<section class="hero" id="top">
+  <div class="hero-inner">
+    <div class="eyebrow">
+      <span class="ring"></span>
+      VOICE AI · DISPATCH-GRADE · LIVE IN 78 ROOFTOPS
+    </div>
+    <h1 class="headline">
+      <span class="row">Every call,</span>
+      <span class="row"><em>answered.</em></span>
+      <span class="row">Every dollar, kept.</span>
+    </h1>
+    <p class="hero-sub">LotTech is the voice agent that runs your service & parts desk after hours, during the lunch rush, and every minute in between. It decodes the VIN, books the bay, sells the part, and never puts anyone on hold.</p>
+    <div class="hero-actions">
+      <a href="#demo" class="btn-1">Book a demo <span class="arr">→</span></a>
+      <a href="#how" class="btn-2">Watch a live call</a>
+    </div>
+  </div>
+  <div class="hero-meta">
+    <div class="col">CALLS HANDLED TODAY<span id="call-counter">12,847</span></div>
+    <div class="col" style="text-align:center;">UPTIME<span>99.998%</span></div>
+    <div class="col" style="text-align:right;">REGION<span>US-EAST · LIVE</span></div>
+    <div class="scroll-cue">SCROLL<span class="line"></span></div>
+  </div>
+</section>
+
+<section class="logos" id="features">
+  <div class="logos-label">— TRUSTED BY 78 DEALERSHIPS —</div>
+  <div class="logos-track">
+    <span>Colonial VW</span>
+    <span>Kia Safford</span>
+    <span>Jim Ellis</span>
+    <span>Larry H. Miller</span>
+    <span>Palmen Group</span>
+    <span>Ferman Motor</span>
+    <span>Crestline Ford</span>
+    <span>Riverton Chevy</span>
+    <span>Bayside Toyota</span>
+    <span>Colonial VW</span>
+    <span>Kia Safford</span>
+    <span>Jim Ellis</span>
+    <span>Larry H. Miller</span>
+    <span>Palmen Group</span>
+    <span>Ferman Motor</span>
+    <span>Crestline Ford</span>
+    <span>Riverton Chevy</span>
+    <span>Bayside Toyota</span>
+  </div>
+</section>
+
+<section class="features" style="padding-top: 0;">
+  <div class="section-eyebrow">— WHAT IT DOES</div>
+  <h2 class="section-title">A whole call center<br>compressed into <em>one voice.</em></h2>
+  <div class="bento" id="bento">
+    <div class="cell viz span-3">
+      <div class="num">01 / RECOVERED REVENUE</div>
+      <h3>Money you weren't capturing.</h3>
+      <p>Pilot stores see incremental ROs in the first 30 days, not the first year.</p>
+      <div class="stat-big" style="margin-top: 32px;" data-target="40000" data-prefix="+$">+$0</div>
+    </div>
+    <div class="cell orange span-3">
+      <div class="num">02 / VOICE AGENT</div>
+      <h3>Sounds human. Routes like a dispatcher.</h3>
+      <p>VIN decoding, parts catalog lookup, appointment booking, advisor handoff — all in one conversation.</p>
+    </div>
+    <div class="cell live span-2-2">
+      <div class="num"><span class="live-dot"></span>LIVE TRANSCRIPT</div>
+      <div id="transcript" style="margin-top: 16px;"></div>
+    </div>
+    <div class="cell viz span-2-1">
+      <div class="num">FIRST-CALL RESOLUTION</div>
+      <div class="stat-big" data-target="98" data-suffix="%">0%</div>
+    </div>
+    <div class="cell viz span-2-1">
+      <div class="num">AVG TIME PER CALL</div>
+      <div class="stat-big">0:54</div>
+    </div>
+    <div class="cell span-3-1">
+      <div class="num">03 / DMS-NATIVE</div>
+      <h3>Plays nice with CDK, Reynolds, Tekion.</h3>
+      <p>Writes appointments and parts orders directly to your DMS — no scraping, no exports.</p>
+    </div>
+    <div class="cell span-3-1">
+      <div class="num">04 / SETUP</div>
+      <h3>Live on your number in 48 hours.</h3>
+      <p>Forward your service & parts line. We'll mirror your greeting, your hours, your store voice.</p>
+    </div>
+  </div>
+</section>
+
+<section class="globe" id="globe">
+  <div class="globe-grid">
+    <div class="globe-text">
+      <div class="section-eyebrow">— LIVE ACROSS THE NETWORK</div>
+      <h2>78 rooftops.<br>One <em>dispatch.</em></h2>
+      <p>Every line on the globe is a real call routed through LotTech in the past 60 seconds. North to south, coast to coast, parts and service desks that no longer roll to voicemail.</p>
+      <div class="globe-stats">
+        <div class="s">Active rooftops<span>78</span></div>
+        <div class="s">Live calls<span><em id="globe-live">14</em></span></div>
+        <div class="s">Today's volume<span id="globe-vol">12,847</span></div>
+        <div class="s">Avg latency<span>220<em>ms</em></span></div>
+      </div>
+    </div>
+    <div class="globe-canvas-wrap">
+      <canvas id="globe-canvas"></canvas>
+    </div>
+  </div>
+</section>
+
+<section class="vin" id="vin">
+  <div class="vin-head">
+    <div>
+      <div class="section-eyebrow">— LIVE DECODER</div>
+      <h2>17 characters.<br>And we know <em>everything.</em></h2>
+    </div>
+    <div class="right">REAL DECODER · NHTSA + DMS LOOKUP · 99.7% ACCURACY · 0.4s AVG DECODE TIME.</div>
+  </div>
+  <div class="vin-grid">
+    <div class="vin-controls">
+      <h3>Try one.</h3>
+      <p>Type any VIN — or pick a preset. The 3D model assembles in real time, the same way the catalog does mid-call.</p>
+      <div class="vin-input-row">
+        <input id="vin-input" type="text" maxlength="17" placeholder="3VW2B7AJ7HM402891" />
+        <button id="vin-go">Decode →</button>
+      </div>
+      <div class="vin-presets">
+        <button data-vin="3VW2B7AJ7HM402891">2017 VW Jetta</button>
+        <button data-vin="5TFEY5F18MX282341">2021 Toyota Tundra</button>
+        <button data-vin="1G1ZD5ST0LF073829">2020 Chevy Malibu</button>
+      </div>
+      <div class="vin-data">
+        <div>
+          <div class="field">Year</div>
+          <div class="val orange" id="d-year">2017</div>
+        </div>
+        <div>
+          <div class="field">Make</div>
+          <div class="val" id="d-make">Volkswagen</div>
+        </div>
+        <div>
+          <div class="field">Model</div>
+          <div class="val" id="d-model">Jetta 1.4T S</div>
+        </div>
+        <div>
+          <div class="field">Trim</div>
+          <div class="val" id="d-trim">M/T · 4-Door</div>
+        </div>
+        <div>
+          <div class="field">Engine</div>
+          <div class="val" id="d-engine">1.4L Turbo · CZTA</div>
+        </div>
+        <div>
+          <div class="field">Decode time</div>
+          <div class="val orange" id="d-time">0.42s</div>
+        </div>
+      </div>
+    </div>
+    <div class="vin-3d-wrap">
+      <div class="vin-3d-label">
+        <span class="pulse"></span>
+        3D MODEL · <span id="vin-model-label">2017 VW JETTA</span>
+      </div>
+      <canvas id="vin-canvas-2"></canvas>
+      <div class="vin-3d-stats">
+        <span>SOURCE: NHTSA + CDK</span>
+        <span>VIN: <span id="vin-display">3VW2B7AJ7HM402891</span></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="roi" id="roi">
+  <div class="roi-wrap">
+    <div class="roi-head">
+      <div class="section-eyebrow">— ROI CALCULATOR</div>
+      <h2>Run the numbers<br>on <em>your store.</em></h2>
+      <p>Drag the sliders. The number on the right tracks live, based on 90-day pilot data across 78 rooftops.</p>
+    </div>
+    <div class="roi-grid">
+      <div class="roi-controls-2">
+        <div class="roi-control">
+          <div class="row">
+            <span class="label">Inbound calls / day</span>
+            <span class="val" id="roi-calls-val">85</span>
+          </div>
+          <input type="range" id="roi-calls" min="20" max="200" value="85" step="5">
+          <div class="ticks"><span>20</span><span>110</span><span>200</span></div>
+        </div>
+        <div class="roi-control">
+          <div class="row">
+            <span class="label">Avg parts/RO ticket</span>
+            <span class="val" id="roi-ticket-val">$245</span>
+          </div>
+          <input type="range" id="roi-ticket" min="80" max="800" value="245" step="5">
+          <div class="ticks"><span>$80</span><span>$440</span><span>$800</span></div>
+        </div>
+        <div class="roi-control">
+          <div class="row">
+            <span class="label">% calls currently missed</span>
+            <span class="val" id="roi-miss-val">26%</span>
+          </div>
+          <input type="range" id="roi-miss" min="5" max="55" value="26" step="1">
+          <div class="ticks"><span>5%</span><span>30%</span><span>55%</span></div>
+        </div>
+        <div class="roi-control">
+          <div class="row">
+            <span class="label">Close rate on recovered calls</span>
+            <span class="val" id="roi-close-val">42%</span>
+          </div>
+          <input type="range" id="roi-close" min="20" max="70" value="42" step="1">
+          <div class="ticks"><span>20%</span><span>45%</span><span>70%</span></div>
+        </div>
+      </div>
+      <div class="roi-out">
+        <div class="lede">▸ ESTIMATED MONTHLY RECOVERY · YOUR STORE</div>
+        <div class="big" id="roi-monthly">+$0 <small>per month</small></div>
+        <div class="breakdown">
+          <div>Recovered calls/mo<span id="roi-rec">0</span></div>
+          <div>Closed jobs/mo<span id="roi-jobs">0</span></div>
+          <div>Annualized<span id="roi-annual">$0</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="roles" id="roles">
+  <div class="section-eyebrow">— BUILT FOR EVERY DESK</div>
+  <h2 class="section-title">Same product.<br><em>Four different views.</em></h2>
+  <div class="role-cards">
+    <div class="role-card">
+      <span class="badge">Parts Managers</span>
+      <h3>Stop dropping calls during the lunch rush.</h3>
+      <p>Stop mis-keying VINs. LotTech decodes, cross-references your DMS, and confirms availability — all before the customer finishes their sentence.</p>
+      <ul>
+        <li>VIN → year/make/model in 0.4 seconds</li>
+        <li>Live DMS inventory check</li>
+        <li>Auto-quote with your markup rules</li>
+      </ul>
+    </div>
+    <div class="role-card">
+      <span class="badge">Fixed-Ops Directors</span>
+      <h3>The dashboard you've been asking the BDC for.</h3>
+      <p>Every call logged. Every dropped lead surfaced. Every advisor's load tracked. Without the BDC.</p>
+      <ul>
+        <li>Real-time call analytics</li>
+        <li>Recovered-revenue scoreboard</li>
+        <li>Advisor load balancing</li>
+      </ul>
+    </div>
+    <div class="role-card">
+      <span class="badge">General Managers</span>
+      <h3>One number. Service & parts. Whole rooftop.</h3>
+      <p>Tied to your CDK / Reynolds / Tekion. Tied to your bottom line. Roll it up across stores and watch the dial move.</p>
+      <ul>
+        <li>Multi-rooftop rollup</li>
+        <li>DMS-native reporting</li>
+        <li>$/call attribution</li>
+      </ul>
+    </div>
+    <div class="role-card">
+      <span class="badge">Service Advisors</span>
+      <h3>Your phone stops ringing for VIN questions.</h3>
+      <p>Appointments arrive pre-qualified, with customer summaries on the lane. You go back to actually advising.</p>
+      <ul>
+        <li>Pre-qualified bookings</li>
+        <li>Customer summaries on the lane</li>
+        <li>Drive-time intel</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="timeline" id="how">
+  <div class="tl-head">
+    <div class="section-eyebrow">— SCROLL THROUGH A REAL CALL</div>
+    <h2>Fourteen seconds.<br>Zero <em>hold music.</em></h2>
+  </div>
+  <div class="tl-stage" id="tlStage">
+    <div class="tl-pin">
+      <div class="tl-left">
+        <div class="ts" id="tlTs">00:00.0</div>
+        <div class="name" id="tlName">Inbound.</div>
+        <div class="desc" id="tlDesc">Phone rings on the parts line. LotTech picks up before the second ring with the dealership's branded greeting.</div>
+        <div class="stat" id="tlStat">▸ pickup latency 220ms</div>
+        <div class="tl-segs" id="tlSegs">
+          <div class="seg" data-i="0"></div>
+          <div class="seg" data-i="1"></div>
+          <div class="seg" data-i="2"></div>
+          <div class="seg" data-i="3"></div>
+        </div>
+      </div>
+      <div class="tl-right">
+        <div class="head">
+          <span><span class="dot"></span>CALL_LIVE_002 · scroll-driven</span>
+          <span>VOICE-AI v4.32</span>
+        </div>
+        <div class="tl-body" id="tlBody"></div>
+        <div class="tl-wave" id="tlWave"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="compare">
+  <div class="compare-wrap">
+    <div class="compare-head">
+      <div class="section-eyebrow">— BEFORE / AFTER</div>
+      <h2>Drag the line.<br><em>See the gap.</em></h2>
+      <p>Same store, 90 days apart. Colonial Volkswagen. Real numbers, audited from the DMS.</p>
+    </div>
+    <div class="compare-frame" id="compareFrame">
+      <div class="compare-side compare-before">
+        <span class="badge">BEFORE · NO LOTTECH</span>
+        <h4>Voicemail.<br>Hold music.<br>Lost revenue.</h4>
+        <div class="stats">
+          <div class="row"><span>Calls answered</span><span>62%</span></div>
+          <div class="row"><span>Avg hold time</span><span>3:48</span></div>
+          <div class="row"><span>Calls to voicemail</span><span>1,107 / qtr</span></div>
+          <div class="row"><span>Recovered revenue</span><span>$0</span></div>
+          <div class="row"><span>BDC headcount</span><span>3 FTE</span></div>
+        </div>
+      </div>
+      <div class="compare-side compare-after">
+        <span class="badge">AFTER · 90-DAY PILOT</span>
+        <h4>Every call <em>answered.</em><br>Every dollar <em>kept.</em></h4>
+        <div class="stats">
+          <div class="row"><span>Calls answered</span><span>99.6%</span></div>
+          <div class="row"><span>Avg hold time</span><span>0:00</span></div>
+          <div class="row"><span>Calls to voicemail</span><span>17 / qtr</span></div>
+          <div class="row"><span>Recovered revenue</span><span>+$127,442</span></div>
+          <div class="row"><span>BDC headcount</span><span>3 → 1 FTE</span></div>
+        </div>
+      </div>
+      <div class="compare-handle"></div>
+    </div>
+    <div class="compare-hint">— DRAG THE ORANGE LINE TO COMPARE —</div>
+  </div>
+</section>
+
+<section class="testimonial" id="proof">
+  <div class="test-card">
+    <span class="qmark">"</span>
+    <div class="quote">We capture revenue on calls that <em>used to go to voicemail.</em> It's not subtle. It's on the P&amp;L every Monday morning.</div>
+    <div class="author">
+      <div class="avatar"></div>
+      <div>
+        <div class="name">Mark D'Antonio</div>
+        <div class="role">Fixed-Ops Director · Colonial Volkswagen</div>
+      </div>
+    </div>
+  </div>
+  <div class="test-stats">
+    <div class="stat-row">
+      <div class="label">Pilot duration<br>at Colonial VW</div>
+      <div class="v">90<em> days</em></div>
+    </div>
+    <div class="stat-row">
+      <div class="label">Inbound calls<br>handled by LotTech</div>
+      <div class="v">4,218</div>
+    </div>
+    <div class="stat-row">
+      <div class="label">Net recovered<br>service+parts revenue</div>
+      <div class="v">$127k</div>
+    </div>
+  </div>
+</section>
+
+<section class="faq" id="faq">
+  <div class="faq-head">
+    <div class="section-eyebrow">— FAQ</div>
+    <h2>The questions<br>we get <em>asked first.</em></h2>
+  </div>
+  <div class="faq-list">
+    <details class="faq-item" open>
+      <summary>How fast can we go live? <span class="toggle">+</span></summary>
+      <div class="answer">48 hours from contract signed. We forward your service & parts numbers, mirror your greeting, and run a 24-hour shadow mode where LotTech listens and writes proposed responses for your team to approve. Day 2, it's answering live.</div>
+    </details>
+    <details class="faq-item">
+      <summary>Does it integrate with our DMS? <span class="toggle">+</span></summary>
+      <div class="answer">Native: <code>CDK</code>, <code>Reynolds & Reynolds</code>, <code>Tekion</code>, <code>Dealertrack</code>, <code>Auto/Mate</code>. We write appointments and parts orders directly — no scraping, no exports, no CSV imports. If you're on something else, we plug in via your DMS API in roughly a week.</div>
+    </details>
+    <details class="faq-item">
+      <summary>Will customers know they're talking to AI? <span class="toggle">+</span></summary>
+      <div class="answer">Only if they ask, in which case we're upfront. Our pilot stores see a 4.92★ avg CSAT — higher than their human BDC scored. Most customers don't notice and don't care; they got their part, they got their appointment, and nobody put them on hold.</div>
+    </details>
+    <details class="faq-item">
+      <summary>What about complex calls — warranty, recalls, weird stuff? <span class="toggle">+</span></summary>
+      <div class="answer">Routed. LotTech detects edge cases and warm-transfers to your advisor with a written summary of what's been said so far. About 12% of inbound calls get routed; the rest, LotTech handles end-to-end.</div>
+    </details>
+    <details class="faq-item">
+      <summary>What does it cost? <span class="toggle">+</span></summary>
+      <div class="answer">Three tiers, all flat monthly: <code>Solo</code> ($2,800/mo single rooftop), <code>Group</code> ($2,200/mo/store · 3+), <code>Enterprise</code> (custom · 15+). Every tier includes setup, integration, and the dashboard. No per-call billing, no overage, no surprises.</div>
+    </details>
+    <details class="faq-item">
+      <summary>Can we kill it if it's not working? <span class="toggle">+</span></summary>
+      <div class="answer">30-day exit clause from the day you sign. Forward your numbers back to your front desk, we hand over the call logs, you owe us nothing past that month.</div>
+    </details>
+  </div>
+</section>
+
+<section class="cta" id="demo">
+  <div class="cta-inner">
+    <h2>Stop missing<br>the <em>damn</em> phone.</h2>
+    <p>20-minute demo. We plug LotTech into your service & parts numbers, let it run for 7 days, and send you the recovered-revenue report. No commitment.</p>
+    <div class="cta-actions">
+      <a href="#" class="btn-1">Book your demo <span class="arr">→</span></a>
+      <a href="#" class="btn-2">See pricing</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="row">
+    <div class="brand-col">
+      <div class="brand"><span class="glyph"></span><span>LotTech</span></div>
+      <p>Voice AI for the service & parts desk. Built for dealerships who hate hold music as much as their customers do.</p>
+    </div>
+    <div>
+      <h5>Product</h5>
+      <ul>
+        <li><a href="#">Voice Agent</a></li>
+        <li><a href="#">Dashboard</a></li>
+        <li><a href="#">Integrations</a></li>
+        <li><a href="#">Pricing</a></li>
+      </ul>
+    </div>
+    <div>
+      <h5>For</h5>
+      <ul>
+        <li><a href="#">Parts Managers</a></li>
+        <li><a href="#">Fixed-Ops</a></li>
+        <li><a href="#">GMs</a></li>
+        <li><a href="#">Advisors</a></li>
+      </ul>
+    </div>
+    <div>
+      <h5>Company</h5>
+      <ul>
+        <li><a href="#">About</a></li>
+        <li><a href="#">Customers</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="legal">
+    <span>© 2026 LotTech Voice AI · Detroit · Palo Alto</span>
+    <span>VER 4.32.1</span>
+  </div>
+</footer>
+
+<div class="sticky-cta" id="stickyCta">
+  <div class="left">
+    <span class="dot"></span>
+    <span>YOUR STORE COULD RECOVER <strong id="sticky-rev">+$40k</strong> / MONTH</span>
+  </div>
+  <div class="right">
+    <a href="#demo">Book Demo →</a>
+    <button class="close" id="stickyClose">×</button>
+  </div>
+</div>
+
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js" } }
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+
+// ============ HERO 3D BACKGROUND — SCROLL DRIVEN CAMERA ============
+const heroState = { scroll: 0 };
+{
+  const canvas = document.getElementById('bg-canvas');
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.Fog(0x050507, 6, 18);
+
+  const camera = new THREE.PerspectiveCamera(45, window.innerWidth / Math.max(window.innerHeight, 1), 0.1, 100);
+  camera.position.set(0, 0, 7);
+
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setClearColor(0x050507, 1);
+
+  const knotGeo = new THREE.TorusKnotGeometry(1.6, 0.42, 220, 24, 2, 3);
+  const knotMat = new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: 0.18 });
+  const knot = new THREE.Mesh(knotGeo, knotMat);
+  scene.add(knot);
+
+  const icoGeo = new THREE.IcosahedronGeometry(0.9, 1);
+  const icoMat = new THREE.MeshBasicMaterial({ color: 0xff5722, wireframe: true, transparent: true, opacity: 0.55 });
+  const ico = new THREE.Mesh(icoGeo, icoMat);
+  scene.add(ico);
+
+  const partGeo = new THREE.BufferGeometry();
+  const N = 1400;
+  const pos = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) {
+    const r = 2.5 + Math.random() * 4;
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.acos(2 * Math.random() - 1);
+    pos[i*3] = r * Math.sin(phi) * Math.cos(theta);
+    pos[i*3+1] = r * Math.sin(phi) * Math.sin(theta);
+    pos[i*3+2] = r * Math.cos(phi);
+  }
+  partGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const partMat = new THREE.PointsMaterial({
+    color: 0xffffff, size: 0.018,
+    transparent: true, opacity: 0.7,
+    blending: THREE.AdditiveBlending, depthWrite: false
+  });
+  const particles = new THREE.Points(partGeo, partMat);
+  scene.add(particles);
+
+  const o2 = new THREE.BufferGeometry();
+  const N2 = 280;
+  const pos2 = new Float32Array(N2 * 3);
+  for (let i = 0; i < N2; i++) {
+    const r = 1.8 + Math.random() * 3.2;
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.acos(2 * Math.random() - 1);
+    pos2[i*3] = r * Math.sin(phi) * Math.cos(theta);
+    pos2[i*3+1] = r * Math.sin(phi) * Math.sin(theta);
+    pos2[i*3+2] = r * Math.cos(phi);
+  }
+  o2.setAttribute('position', new THREE.BufferAttribute(pos2, 3));
+  const m2 = new THREE.PointsMaterial({
+    color: 0xff5722, size: 0.06,
+    transparent: true, opacity: 0.9,
+    blending: THREE.AdditiveBlending, depthWrite: false
+  });
+  const orangeParticles = new THREE.Points(o2, m2);
+  scene.add(orangeParticles);
+
+  let mx = 0, my = 0, tx = 0, ty = 0;
+  window.addEventListener('mousemove', (e) => {
+    tx = (e.clientX / window.innerWidth - 0.5) * 0.6;
+    ty = (e.clientY / window.innerHeight - 0.5) * 0.6;
+  });
+  function resize() {
+    camera.aspect = window.innerWidth / Math.max(window.innerHeight, 1);
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  }
+  window.addEventListener('resize', resize);
+
+  const clock = new THREE.Clock();
+  function loop() {
+    const t = clock.getElapsedTime();
+    knot.rotation.x = t * 0.12;
+    knot.rotation.y = t * 0.18;
+    ico.rotation.x = -t * 0.25;
+    ico.rotation.y = t * 0.4;
+    ico.scale.setScalar(1 + Math.sin(t * 1.2) * 0.06);
+    particles.rotation.y = t * 0.04;
+    orangeParticles.rotation.y = -t * 0.06;
+    orangeParticles.rotation.x = Math.sin(t * 0.3) * 0.2;
+
+    // smooth parallax + scroll dolly
+    mx += (tx - mx) * 0.04;
+    my += (ty - my) * 0.04;
+    const sc = Math.min(1, heroState.scroll);
+    camera.position.x = mx * 1.2;
+    camera.position.y = -my * 0.8;
+    camera.position.z = 7 - sc * 4;  // dolly forward as you scroll
+    knot.scale.setScalar(1 + sc * 0.6);
+    ico.scale.setScalar((1 + Math.sin(t * 1.2) * 0.06) * (1 + sc * 0.4));
+    camera.lookAt(0, 0, 0);
+
+    renderer.render(scene, camera);
+    requestAnimationFrame(loop);
+  }
+  loop();
+}
+
+// ============ GLOBE ============
+{
+  const canvas = document.getElementById('globe-canvas');
+  const scene = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+  cam.position.set(0, 0, 4.5);
+  const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  r.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  r.setClearColor(0x000000, 0);
+
+  // wireframe sphere
+  const earthGeo = new THREE.SphereGeometry(1.4, 36, 22);
+  const earthMat = new THREE.MeshBasicMaterial({ color: 0xFFFFFF, wireframe: true, transparent: true, opacity: 0.18 });
+  const earth = new THREE.Mesh(earthGeo, earthMat);
+  scene.add(earth);
+
+  // outer glow
+  const halo = new THREE.Mesh(
+    new THREE.SphereGeometry(1.45, 24, 16),
+    new THREE.MeshBasicMaterial({ color: 0xFF5722, wireframe: true, transparent: true, opacity: 0.05 })
+  );
+  scene.add(halo);
+
+  // dealership "dots" placed on sphere
+  const cities = [
+    { lat: 33.7, lon: -84.4 },   // Atlanta
+    { lat: 40.7, lon: -74.0 },   // NYC
+    { lat: 41.9, lon: -87.6 },   // Chicago
+    { lat: 32.7, lon: -96.8 },   // Dallas
+    { lat: 34.0, lon: -118.2 },  // LA
+    { lat: 47.6, lon: -122.3 },  // Seattle
+    { lat: 25.7, lon: -80.2 },   // Miami
+    { lat: 39.7, lon: -104.9 },  // Denver
+    { lat: 42.3, lon: -83.0 },   // Detroit
+    { lat: 37.7, lon: -122.4 },  // SF
+    { lat: 29.7, lon: -95.3 },   // Houston
+    { lat: 45.5, lon: -122.6 },  // Portland
+    { lat: 39.9, lon: -75.1 },   // Philly
+    { lat: 30.2, lon: -97.7 },   // Austin
+    { lat: 42.3, lon: -71.0 },   // Boston
+    { lat: 35.1, lon: -106.6 },  // ABQ
+  ];
+  function latLonToVec3(lat, lon, R = 1.42) {
+    const phi = (90 - lat) * Math.PI / 180;
+    const theta = (lon + 180) * Math.PI / 180;
+    return new THREE.Vector3(
+      -R * Math.sin(phi) * Math.cos(theta),
+       R * Math.cos(phi),
+       R * Math.sin(phi) * Math.sin(theta)
+    );
+  }
+
+  const cityGroup = new THREE.Group();
+  scene.add(cityGroup);
+  cities.forEach((c) => {
+    const v = latLonToVec3(c.lat, c.lon);
+    const dot = new THREE.Mesh(
+      new THREE.SphereGeometry(0.018, 8, 8),
+      new THREE.MeshBasicMaterial({ color: 0xFF5722 })
+    );
+    dot.position.copy(v);
+    cityGroup.add(dot);
+  });
+
+  // arcs — choose pairs at random and animate growing tubes
+  const arcs = [];
+  function spawnArc() {
+    const a = cities[Math.floor(Math.random() * cities.length)];
+    const b = cities[Math.floor(Math.random() * cities.length)];
+    if (a === b) return;
+    const va = latLonToVec3(a.lat, a.lon);
+    const vb = latLonToVec3(b.lat, b.lon);
+    const mid = va.clone().add(vb).multiplyScalar(0.5);
+    const dist = va.distanceTo(vb);
+    mid.normalize().multiplyScalar(1.42 + dist * 0.5);
+    const curve = new THREE.QuadraticBezierCurve3(va, mid, vb);
+    const points = curve.getPoints(40);
+    const geom = new THREE.BufferGeometry().setFromPoints(points);
+    const mat = new THREE.LineBasicMaterial({ color: 0xFF5722, transparent: true, opacity: 0.9 });
+    const line = new THREE.Line(geom, mat);
+    line.userData.born = performance.now();
+    line.userData.life = 2400;
+    line.userData.totalPts = points.length;
+    geom.setDrawRange(0, 0);
+    cityGroup.add(line);
+    arcs.push(line);
+  }
+  setInterval(spawnArc, 600);
+  for (let i = 0; i < 6; i++) spawnArc();
+
+  function resize() {
+    const wrap = canvas.parentElement;
+    const w = wrap.clientWidth, h = wrap.clientHeight;
+    cam.aspect = w / Math.max(h, 1);
+    cam.updateProjectionMatrix();
+    r.setSize(w, h, false);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  function loop() {
+    earth.rotation.y += 0.002;
+    halo.rotation.y -= 0.003;
+    cityGroup.rotation.y = earth.rotation.y;
+
+    const now = performance.now();
+    for (let i = arcs.length - 1; i >= 0; i--) {
+      const a = arcs[i];
+      const t = (now - a.userData.born) / a.userData.life;
+      if (t > 1.1) {
+        cityGroup.remove(a);
+        arcs.splice(i, 1);
+        a.geometry.dispose();
+        a.material.dispose();
+        continue;
+      }
+      const grow = Math.min(1, t * 1.6);
+      a.geometry.setDrawRange(0, Math.floor(grow * a.userData.totalPts));
+      a.material.opacity = 0.95 * (1 - Math.max(0, t - 0.7) / 0.4);
+    }
+    r.render(scene, cam);
+    requestAnimationFrame(loop);
+  }
+  loop();
+}
+
+// ============ VIN DECODER 3D CAR ============
+{
+  const canvas = document.getElementById('vin-canvas-2');
+  const scene = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+  cam.position.set(5, 3.5, 7);
+  cam.lookAt(0, 0.6, 0);
+  const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  r.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  r.setClearColor(0x000000, 0);
+
+  const car = new THREE.Group();
+  scene.add(car);
+  const wfMat = new THREE.MeshBasicMaterial({ color: 0xFF5722, wireframe: true, transparent: true, opacity: 0.85 });
+  const wfMatChrome = new THREE.MeshBasicMaterial({ color: 0xFFFFFF, wireframe: true, transparent: true, opacity: 0.55 });
+
+  car.add(new THREE.Mesh(new THREE.BoxGeometry(4, 0.5, 1.7), wfMat).translateY(0.6));
+  const chassisRef = car.children[0];
+  car.add(new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.9, 1.5), wfMatChrome).translateOnAxis(new THREE.Vector3(-0.04, 1, 0).normalize(), 1.3));
+  // re-do cabin with explicit position
+  car.children[1].position.set(-0.1, 1.3, 0);
+  car.add(new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.4, 1.5), wfMatChrome));
+  car.children[2].position.set(1.4, 0.95, 0);
+
+  const wheelGeom = new THREE.TorusGeometry(0.45, 0.18, 8, 18);
+  const wheelMat = new THREE.MeshBasicMaterial({ color: 0xFFFFFF, wireframe: true, transparent: true, opacity: 0.7 });
+  [[-1.4, 0.45, 0.95], [1.4, 0.45, 0.95], [-1.4, 0.45, -0.95], [1.4, 0.45, -0.95]].forEach(p => {
+    const w = new THREE.Mesh(wheelGeom, wheelMat);
+    w.position.set(...p); w.rotation.y = Math.PI / 2;
+    car.add(w);
+  });
+
+  const grid = new THREE.GridHelper(10, 14, 0xFF5722, 0x14141C);
+  grid.material.transparent = true; grid.material.opacity = 0.35;
+  scene.add(grid);
+
+  // floating annotation dots
+  const dotsGeo = new THREE.BufferGeometry();
+  const dpos = new Float32Array(40 * 3);
+  for (let i = 0; i < 40; i++) {
+    dpos[i*3] = (Math.random() - 0.5) * 6;
+    dpos[i*3+1] = Math.random() * 3;
+    dpos[i*3+2] = (Math.random() - 0.5) * 4;
+  }
+  dotsGeo.setAttribute('position', new THREE.BufferAttribute(dpos, 3));
+  const dots = new THREE.Points(dotsGeo, new THREE.PointsMaterial({
+    color: 0xFFFFFF, size: 0.04, transparent: true, opacity: 0.6,
+    blending: THREE.AdditiveBlending, depthWrite: false
+  }));
+  scene.add(dots);
+
+  function resize() {
+    const wrap = canvas.parentElement;
+    const w = wrap.clientWidth, h = wrap.clientHeight;
+    cam.aspect = w / Math.max(h, 1);
+    cam.updateProjectionMatrix();
+    r.setSize(w, h, false);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  let pulse = 0;
+  function loop() {
+    car.rotation.y += 0.005;
+    pulse += 0.03;
+    car.position.y = Math.sin(pulse) * 0.05;
+    r.render(scene, cam);
+    requestAnimationFrame(loop);
+  }
+  loop();
+
+  window.__vin2Pulse = (color) => {
+    wfMat.color.set(color);
+    setTimeout(() => wfMat.color.set(0xFF5722), 600);
+  };
+}
+</script>
+
+<script>
+// ============ MAGNETIC CURSOR ============
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let cx = window.innerWidth / 2, cy = window.innerHeight / 2;
+let rx = cx, ry = cy;
+window.addEventListener('mousemove', (e) => {
+  cx = e.clientX; cy = e.clientY;
+  cursor.style.left = cx + 'px';
+  cursor.style.top = cy + 'px';
+});
+function ringFollow() {
+  rx += (cx - rx) * 0.15;
+  ry += (cy - ry) * 0.15;
+  ring.style.left = rx + 'px';
+  ring.style.top = ry + 'px';
+  requestAnimationFrame(ringFollow);
+}
+ringFollow();
+const hoverables = 'a, button, .cell, .role-card, .faq-item, input, .compare-frame';
+document.querySelectorAll(hoverables).forEach(el => {
+  el.addEventListener('mouseenter', () => { cursor.classList.add('hover'); ring.classList.add('hover'); });
+  el.addEventListener('mouseleave', () => { cursor.classList.remove('hover'); ring.classList.remove('hover'); });
+});
+
+// ============ SCROLL PROGRESS + HERO STATE ============
+function onScroll() {
+  const h = document.documentElement.scrollHeight - window.innerHeight;
+  const p = Math.min(1, Math.max(0, window.scrollY / h));
+  document.getElementById('scroll-fill').style.width = (p * 100) + '%';
+  // hero state for camera dolly: 0 at top, 1 when scrolled past hero
+  const hero = document.querySelector('.hero');
+  if (hero) {
+    const hh = hero.offsetHeight;
+    heroState.scroll = Math.min(1, Math.max(0, window.scrollY / hh));
+  }
+}
+window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+// ============ CALL COUNTER ============
+let calls = 12847;
+setInterval(() => {
+  if (Math.random() > 0.55) calls += Math.floor(Math.random() * 3) + 1;
+  const el = document.getElementById('call-counter');
+  if (el) el.textContent = calls.toLocaleString();
+  const el2 = document.getElementById('globe-vol');
+  if (el2) el2.textContent = calls.toLocaleString();
+}, 2000);
+
+// ============ GLOBE LIVE COUNTER ============
+let liveCalls = 14;
+setInterval(() => {
+  liveCalls = 8 + Math.floor(Math.random() * 16);
+  const el = document.getElementById('globe-live');
+  if (el) el.textContent = liveCalls;
+}, 1800);
+
+// ============ STAT BIG COUNTERS ============
+function countUp(el) {
+  const target = parseFloat(el.dataset.target);
+  const prefix = el.dataset.prefix || '';
+  const suffix = el.dataset.suffix || '';
+  const isCurrency = prefix.includes('$');
+  const dur = 1800;
+  const start = performance.now();
+  function step(t) {
+    const p = Math.min(1, (t - start) / dur);
+    const eased = 1 - Math.pow(1 - p, 3);
+    const val = target * eased;
+    el.textContent = prefix + (isCurrency ? Math.floor(val).toLocaleString() : Math.floor(val) + suffix);
+    if (p < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { countUp(e.target); obs.unobserve(e.target); } });
+}, { threshold: 0.4 });
+document.querySelectorAll('.stat-big[data-target]').forEach(el => obs.observe(el));
+
+// ============ BENTO LIVE TRANSCRIPT ============
+const messages = [
+  { who: '[04:32:14]', what: 'inbound · +1 (404) ███-2841 → parts-desk · colonial-vw', cls: 'ts' },
+  { who: 'agent', what: 'Thanks for calling Colonial VW parts. Read me your VIN.', cls: 'speaker' },
+  { who: 'caller', what: '3VW2B7AJ7HM402891', cls: 'speaker' },
+  { who: '→', what: '2017 VW Jetta 1.4T — decoded · DMS pre-loaded', cls: 'ts' },
+  { who: 'agent', what: 'Got it — 2017 Jetta 1.4 turbo. What part?', cls: 'speaker' },
+  { who: 'caller', what: 'Front pads and rotors.', cls: 'speaker' },
+  { who: '→', what: 'Pads + rotors confirmed in stock · sku 1K0698451H', cls: 'ts' },
+  { who: 'agent', what: 'Pads $87.40, rotors $112.20 each. Bay free Thursday 8 AM. Book it?', cls: 'speaker' },
+  { who: 'caller', what: 'Yeah, book it.', cls: 'speaker' },
+  { who: '✓', what: 'APPT WRITTEN · $311.80 · advisor: m.dantonio · SMS sent', cls: 'ts' },
+];
+const tEl = document.getElementById('transcript');
+let mi = 0;
+function nextMsg() {
+  if (!tEl) return;
+  if (mi >= messages.length) {
+    setTimeout(() => { tEl.innerHTML = ''; mi = 0; nextMsg(); }, 4000);
+    return;
+  }
+  const m = messages[mi];
+  if (m.cls === 'ts') tEl.insertAdjacentHTML('beforeend', `<span class="ts">${m.who} ${m.what}</span>`);
+  else tEl.insertAdjacentHTML('beforeend', `<span class="text"><span class="speaker">${m.who} ▸</span> ${m.what}</span>`);
+  while (tEl.children.length > 6) tEl.removeChild(tEl.firstChild);
+  mi++;
+  setTimeout(nextMsg, 900 + Math.random() * 500);
+}
+nextMsg();
+
+// ============ VIN DECODER ============
+const vinDB = {
+  '3VW2B7AJ7HM402891': { year: '2017', make: 'Volkswagen', model: 'Jetta 1.4T S', trim: 'M/T · 4-Door', engine: '1.4L Turbo · CZTA', label: '2017 VW JETTA' },
+  '5TFEY5F18MX282341': { year: '2021', make: 'Toyota', model: 'Tundra 1794', trim: 'CrewMax · 4WD', engine: '5.7L V8 · 3UR-FE', label: '2021 TOYOTA TUNDRA' },
+  '1G1ZD5ST0LF073829': { year: '2020', make: 'Chevrolet', model: 'Malibu LT', trim: 'Premier · FWD', engine: '1.5L Turbo · LFV', label: '2020 CHEVY MALIBU' },
+};
+const dYear = document.getElementById('d-year');
+const dMake = document.getElementById('d-make');
+const dModel = document.getElementById('d-model');
+const dTrim = document.getElementById('d-trim');
+const dEngine = document.getElementById('d-engine');
+const dTime = document.getElementById('d-time');
+const vinModelLabel = document.getElementById('vin-model-label');
+const vinDisplay = document.getElementById('vin-display');
+const vinInput = document.getElementById('vin-input');
+
+function decodeVin(vin) {
+  const v = vinDB[vin] || vinDB['3VW2B7AJ7HM402891'];
+  const fields = [[dYear, v.year], [dMake, v.make], [dModel, v.model], [dTrim, v.trim], [dEngine, v.engine]];
+  fields.forEach(([el]) => { el.textContent = '...'; });
+  fields.forEach(([el, val], i) => {
+    setTimeout(() => { el.textContent = val; }, 120 + i * 80);
+  });
+  setTimeout(() => {
+    dTime.textContent = (0.3 + Math.random() * 0.18).toFixed(2) + 's';
+    vinModelLabel.textContent = v.label;
+    vinDisplay.textContent = vin;
+    if (window.__vin2Pulse) window.__vin2Pulse(0xFFFFFF);
+  }, 700);
+}
+document.getElementById('vin-go').addEventListener('click', () => {
+  const v = vinInput.value.trim().toUpperCase() || '3VW2B7AJ7HM402891';
+  decodeVin(v);
+});
+vinInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') document.getElementById('vin-go').click();
+});
+document.querySelectorAll('.vin-presets button').forEach(b => {
+  b.addEventListener('click', () => {
+    vinInput.value = b.dataset.vin;
+    decodeVin(b.dataset.vin);
+  });
+});
+
+// ============ ROI CALCULATOR ============
+const roiCalls = document.getElementById('roi-calls');
+const roiTicket = document.getElementById('roi-ticket');
+const roiMiss = document.getElementById('roi-miss');
+const roiClose = document.getElementById('roi-close');
+const roiCallsVal = document.getElementById('roi-calls-val');
+const roiTicketVal = document.getElementById('roi-ticket-val');
+const roiMissVal = document.getElementById('roi-miss-val');
+const roiCloseVal = document.getElementById('roi-close-val');
+const roiMonthly = document.getElementById('roi-monthly');
+const roiRec = document.getElementById('roi-rec');
+const roiJobs = document.getElementById('roi-jobs');
+const roiAnnual = document.getElementById('roi-annual');
+const stickyRev = document.getElementById('sticky-rev');
+
+function fmtCurrency(n) { return '+$' + Math.round(n).toLocaleString(); }
+function recompute() {
+  const c = parseInt(roiCalls.value);
+  const t = parseInt(roiTicket.value);
+  const m = parseInt(roiMiss.value) / 100;
+  const cl = parseInt(roiClose.value) / 100;
+  roiCallsVal.textContent = c;
+  roiTicketVal.textContent = '$' + t;
+  roiMissVal.textContent = (m * 100).toFixed(0) + '%';
+  roiCloseVal.textContent = (cl * 100).toFixed(0) + '%';
+  const recoveredPerMo = Math.round(c * 30 * m);
+  const closedJobs = Math.round(recoveredPerMo * cl);
+  const monthly = closedJobs * t;
+  roiRec.textContent = recoveredPerMo.toLocaleString();
+  roiJobs.textContent = closedJobs.toLocaleString();
+  roiMonthly.innerHTML = fmtCurrency(monthly) + ' <small>per month</small>';
+  roiAnnual.textContent = '$' + Math.round(monthly * 12).toLocaleString();
+  if (stickyRev) stickyRev.textContent = fmtCurrency(monthly);
+}
+[roiCalls, roiTicket, roiMiss, roiClose].forEach(el => el.addEventListener('input', recompute));
+recompute();
+
+// ============ TIMELINE SCROLL SCRUB ============
+const stages = [
+  { ts: '00:00.0', name: 'Inbound.',
+    desc: 'Phone rings on the parts line. LotTech picks up before the second ring with the dealership\'s branded greeting.',
+    stat: '▸ pickup latency 220ms',
+    lines: [
+      { c: 'muted', t: '[04:32:14] inbound · +1 (404) ███-2841 → parts-desk' },
+      { c: 'muted', t: '       └─ greeting · branded · v4.32' },
+      { c: 'in',    t: 'agent ▸ thanks for calling colonial volkswagen parts.' },
+      { c: 'in',    t: 'agent ▸ read me your VIN whenever you\'re ready.' },
+    ]},
+  { ts: '00:04.2', name: 'Decode.',
+    desc: 'Customer reads the VIN. LotTech decodes against NHTSA + your DMS, pulls year / make / model / trim, pre-loads parts catalog.',
+    stat: '▸ decode accuracy 99.7%',
+    lines: [
+      { c: 'out',   t: 'caller ▸ 3VW2B7AJ7HM402891' },
+      { c: 'muted', t: '       └─ decoding...' },
+      { c: 'ok',    t: '       └─ 2017 VW JETTA 1.4T S · M/T · 4-DOOR · ENG: CZTA' },
+      { c: 'muted', t: '       └─ catalog pre-loaded · 1.4T parts ready' },
+    ]},
+  { ts: '00:09.8', name: 'Resolve.',
+    desc: 'Part confirmed in stock. Pricing, fitment notes, and ETA delivered to the customer in plain English. Order written to the DMS.',
+    stat: '▸ in-stock first-try 91%',
+    lines: [
+      { c: 'in',    t: 'agent ▸ what part are we after?' },
+      { c: 'out',   t: 'caller ▸ front pads and rotors' },
+      { c: 'muted', t: '       └─ querying DMS · CDK · store 0411' },
+      { c: 'ok',    t: '       └─ ✓ pads in stock · 4 sets · sku 1K0698451H' },
+      { c: 'ok',    t: '       └─ ✓ rotors in stock · 6 ea · sku 1K0615301AA' },
+      { c: 'in',    t: 'agent ▸ pads $87.40, rotors $112.20 ea. install bay thu 8 AM. book it?' },
+    ]},
+  { ts: '00:14.6', name: 'Handoff.',
+    desc: 'Confirmation sent via SMS + email. Service advisor pinged with the customer summary. Call closed.',
+    stat: '▸ avg CSAT 4.92★',
+    lines: [
+      { c: 'out',   t: 'caller ▸ yeah, book it.' },
+      { c: 'red',   t: '       └─ ✓ APPT WRITTEN · $311.80 · advisor: m.dantonio' },
+      { c: 'red',   t: '       └─ ✓ SMS + EMAIL CONFIRMATION SENT' },
+      { c: 'muted', t: '[04:32:54] call closed · duration 00:00:53 · csat pending' },
+    ]},
+];
+const tlStage = document.getElementById('tlStage');
+const tlTs = document.getElementById('tlTs');
+const tlName = document.getElementById('tlName');
+const tlDesc = document.getElementById('tlDesc');
+const tlStat = document.getElementById('tlStat');
+const tlBody = document.getElementById('tlBody');
+const tlSegs = document.querySelectorAll('#tlSegs .seg');
+const tlWaveEl = document.getElementById('tlWave');
+if (tlWaveEl) {
+  for (let i = 0; i < 60; i++) {
+    const b = document.createElement('div'); b.className = 'bar';
+    b.style.height = (3 + Math.random() * 18) + 'px';
+    tlWaveEl.appendChild(b);
+  }
+  setInterval(() => {
+    for (const b of tlWaveEl.children) b.style.height = (3 + Math.random() * 22) + 'px';
+  }, 160);
+}
+let tlCur = -1;
+function tlRender(i) {
+  if (i === tlCur) return;
+  tlCur = i;
+  const s = stages[i];
+  tlTs.textContent = s.ts;
+  tlName.textContent = s.name;
+  tlDesc.textContent = s.desc;
+  tlStat.textContent = s.stat;
+  tlBody.innerHTML = '';
+  for (let k = 0; k <= i; k++) {
+    stages[k].lines.forEach((ln) => {
+      const div = document.createElement('div');
+      div.className = 'line shown ' + ln.c;
+      div.textContent = ln.t;
+      tlBody.appendChild(div);
+    });
+  }
+  while (tlBody.children.length > 14) tlBody.removeChild(tlBody.firstChild);
+  tlSegs.forEach((seg, k) => {
+    seg.classList.remove('done', 'active');
+    if (k < i) seg.classList.add('done');
+    else if (k === i) seg.classList.add('active');
+  });
+}
+function tlUpdate() {
+  if (!tlStage) return;
+  const rect = tlStage.getBoundingClientRect();
+  const total = tlStage.offsetHeight - window.innerHeight;
+  if (total <= 0) return;
+  const scrolled = Math.max(0, -rect.top);
+  const p = Math.max(0, Math.min(1, scrolled / total));
+  const i = Math.min(stages.length - 1, Math.floor(p * stages.length));
+  const intra = (p * stages.length) - i;
+  tlRender(i);
+  const seg = tlSegs[i];
+  if (seg) seg.style.setProperty('--p', (intra * 100) + '%');
+}
+window.addEventListener('scroll', tlUpdate, { passive: true });
+tlUpdate();
+
+// ============ COMPARE SLIDER ============
+const compareFrame = document.getElementById('compareFrame');
+let dragging = false;
+function setSplit(clientX) {
+  const rect = compareFrame.getBoundingClientRect();
+  const x = Math.max(0, Math.min(rect.width, clientX - rect.left));
+  const pct = (x / rect.width) * 100;
+  compareFrame.style.setProperty('--split', pct + '%');
+}
+compareFrame.addEventListener('mousedown', (e) => { dragging = true; setSplit(e.clientX); });
+window.addEventListener('mousemove', (e) => { if (dragging) setSplit(e.clientX); });
+window.addEventListener('mouseup', () => { dragging = false; });
+compareFrame.addEventListener('touchstart', (e) => { dragging = true; setSplit(e.touches[0].clientX); }, { passive: true });
+window.addEventListener('touchmove', (e) => { if (dragging) setSplit(e.touches[0].clientX); }, { passive: true });
+window.addEventListener('touchend', () => { dragging = false; });
+compareFrame.style.setProperty('--split', '50%');
+
+// ============ STICKY CTA ============
+const stickyCta = document.getElementById('stickyCta');
+const stickyClose = document.getElementById('stickyClose');
+let stickyDismissed = false;
+function checkSticky() {
+  if (stickyDismissed) return;
+  if (window.scrollY > window.innerHeight * 1.2) stickyCta.classList.add('show');
+  else stickyCta.classList.remove('show');
+}
+window.addEventListener('scroll', checkSticky, { passive: true });
+stickyClose.addEventListener('click', () => { stickyDismissed = true; stickyCta.classList.remove('show'); });
+
+// ============ SCROLL SPY NAV ============
+const spySections = ['top', 'features', 'globe', 'vin', 'roi', 'roles', 'how', 'proof', 'faq'];
+const spyLinks = document.querySelectorAll('#navlinks a');
+function spy() {
+  let cur = spySections[0];
+  for (const id of spySections) {
+    const el = document.getElementById(id);
+    if (!el) continue;
+    if (el.getBoundingClientRect().top < window.innerHeight * 0.4) cur = id;
+  }
+  spyLinks.forEach(a => {
+    if (a.getAttribute('href') === '#' + cur) a.classList.add('active');
+    else a.classList.remove('active');
+  });
+}
+window.addEventListener('scroll', spy, { passive: true }); spy();
+
+// ============ BENTO 3D TILT ============
+document.querySelectorAll('.bento .cell').forEach(cell => {
+  cell.addEventListener('mousemove', (e) => {
+    const rect = cell.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width - 0.5;
+    const py = (e.clientY - rect.top) / rect.height - 0.5;
+    cell.style.transform = `perspective(1000px) rotateY(${px * 4}deg) rotateX(${-py * 4}deg)`;
+  });
+  cell.addEventListener('mouseleave', () => {
+    cell.style.transform = 'perspective(1000px) rotateY(0) rotateX(0)';
+  });
+});
+</script>
+
+</body>
+</html>

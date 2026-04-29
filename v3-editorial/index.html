@@ -1,0 +1,2055 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LotTech Quarterly · Issue No. 04 · Voice AI in the Service Lane</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,700;0,9..144,800;0,9..144,900;1,9..144,300;1,9..144,400;1,9..144,500;1,9..144,700;1,9..144,800;1,9..144,900&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,300;1,6..72,400;1,6..72,500;1,6..72,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #F4EFE6;
+  --paper-2: #ECE4D5;
+  --paper-3: #E2D8C4;
+  --ink: #0F0E0C;
+  --ink-2: #2B2823;
+  --ink-soft: #5C564B;
+  --ink-mute: #8A8377;
+  --rule: #1A1814;
+  --hairline: rgba(15,14,12,0.16);
+  --hairline-2: rgba(15,14,12,0.32);
+  --red: #B31E1E;
+  --red-deep: #7A1414;
+  --gold: #957322;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Newsreader', serif;
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: 'kern', 'liga', 'onum';
+  font-variation-settings: "opsz" 16;
+  position: relative;
+  overflow-x: hidden;
+}
+::selection { background: var(--red); color: var(--paper); }
+
+/* paper noise overlay */
+body::before {
+  content: '';
+  position: fixed; inset: 0; pointer-events: none; z-index: 1;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.06 0 0 0 0 0.05 0 0 0 0 0.04 0 0 0 0.18 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  mix-blend-mode: multiply;
+  opacity: 0.35;
+}
+
+/* second deckle/grain layer for warmth */
+body::after {
+  content: '';
+  position: fixed; inset: 0; pointer-events: none; z-index: 2;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(149,115,34,0.06), transparent 60%),
+    radial-gradient(ellipse at 100% 100%, rgba(122,20,20,0.04), transparent 50%);
+}
+
+a { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; transition: color 0.2s; }
+a:hover { color: var(--red); }
+button { font-family: inherit; }
+
+/* mono utility */
+.mono { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-soft); }
+
+/* ============== MASTHEAD ============== */
+.masthead {
+  border-bottom: 3px double var(--rule);
+  padding: 18px 48px 14px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 32px;
+  position: relative;
+  z-index: 5;
+  background: var(--paper);
+}
+.masthead .left, .masthead .right {
+  display: flex; gap: 18px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.masthead .right { justify-content: flex-end; }
+.masthead .title {
+  text-align: center;
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 30px;
+  letter-spacing: -0.01em;
+  font-variation-settings: "opsz" 144;
+  line-height: 1;
+}
+.masthead .title em {
+  font-style: italic;
+}
+.masthead .title .sub {
+  display: block;
+  font-style: normal;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  margin-top: 6px;
+}
+.masthead .right a { color: var(--ink-soft); text-decoration: none; border-bottom: 1px solid transparent; }
+.masthead .right a:hover { color: var(--ink); border-bottom-color: var(--red); }
+
+.return {
+  position: fixed; top: 16px; left: 16px; z-index: 50;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.2em; text-transform: uppercase;
+  text-decoration: none;
+  background: var(--paper);
+  border: 1px solid var(--hairline-2);
+  padding: 8px 12px;
+  color: var(--ink);
+  border-radius: 0;
+}
+.return:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+/* ============== ISSUE STRIP ============== */
+.issue-strip {
+  border-bottom: 1px solid var(--rule);
+  padding: 10px 48px;
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  position: relative;
+  z-index: 5;
+  background: var(--paper);
+}
+.issue-strip span em { font-style: normal; color: var(--red); }
+
+/* ============== COVER ============== */
+.cover {
+  padding: 96px 48px 64px;
+  border-bottom: 1px solid var(--rule);
+  position: relative;
+  z-index: 4;
+}
+.cover-grid {
+  max-width: 1320px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 64px;
+  align-items: end;
+}
+.cover .kicker {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--red);
+  margin-bottom: 28px;
+  display: inline-flex; align-items: center; gap: 12px;
+}
+.cover .kicker::before, .cover .kicker::after {
+  content: '';
+  display: inline-block;
+  width: 36px; height: 1px;
+  background: var(--red);
+}
+.cover h1 {
+  font-family: 'Fraunces', serif;
+  font-weight: 800;
+  font-size: clamp(72px, 9.5vw, 188px);
+  line-height: 0.86;
+  letter-spacing: -0.035em;
+  font-variation-settings: "opsz" 144;
+  margin-bottom: 36px;
+  font-feature-settings: 'kern','liga','dlig','swsh';
+  max-width: 14ch;
+}
+.cover h1 em {
+  font-style: italic;
+  font-weight: 400;
+  font-variation-settings: "opsz" 144;
+  color: var(--red);
+}
+.cover h1 .ampr {
+  font-style: italic;
+  font-weight: 300;
+  color: var(--ink-soft);
+}
+.cover .standfirst {
+  font-family: 'Newsreader', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(20px, 1.6vw, 26px);
+  line-height: 1.4;
+  max-width: 56ch;
+  color: var(--ink-2);
+  margin-bottom: 32px;
+  font-variation-settings: "opsz" 36;
+}
+.cover .byline {
+  display: flex; gap: 32px; flex-wrap: wrap;
+  padding-top: 24px;
+  border-top: 1px solid var(--hairline-2);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.cover .byline span em { font-style: normal; color: var(--ink); }
+
+/* cover sidebar — issue stamp + circulation */
+.cover-side {
+  border-left: 1px solid var(--hairline-2);
+  padding-left: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.stamp {
+  border: 2px solid var(--rule);
+  padding: 18px;
+  position: relative;
+  background: var(--paper-2);
+}
+.stamp .ribbon {
+  position: absolute;
+  top: -10px; left: 12px;
+  background: var(--red);
+  color: var(--paper);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+}
+.stamp h4 {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 22px;
+  margin-bottom: 8px;
+  font-variation-settings: "opsz" 36;
+}
+.stamp p {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.stamp .num {
+  margin-top: 16px;
+  font-family: 'Fraunces', serif;
+  font-weight: 800;
+  font-size: 56px;
+  line-height: 0.9;
+  font-variation-settings: "opsz" 144;
+  color: var(--red);
+}
+.stamp .num small {
+  font-size: 12px;
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 0.18em;
+  color: var(--ink-soft);
+  display: block;
+  margin-top: 6px;
+}
+
+.dingbat {
+  text-align: center;
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  color: var(--red);
+  font-size: 22px;
+  letter-spacing: 1.2em;
+  padding: 24px 0;
+  user-select: none;
+}
+
+/* ============== FOLIO / RUNNING HEAD ============== */
+.folio {
+  display: flex; justify-content: space-between;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  padding: 16px 48px 0;
+  max-width: 1320px;
+  margin: 0 auto;
+}
+.folio .pg { color: var(--ink); }
+
+/* ============== ESSAY (TWO-COLUMN, DROP CAP) ============== */
+.essay {
+  padding: 64px 48px 48px;
+  position: relative;
+  z-index: 3;
+}
+.essay-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+}
+.essay .dept {
+  text-align: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--red);
+  margin-bottom: 20px;
+}
+.essay h2 {
+  font-family: 'Fraunces', serif;
+  font-weight: 800;
+  font-size: clamp(44px, 5vw, 84px);
+  line-height: 0.96;
+  letter-spacing: -0.025em;
+  font-variation-settings: "opsz" 144;
+  text-align: center;
+  max-width: 22ch;
+  margin: 0 auto 20px;
+}
+.essay h2 em {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--red);
+}
+.essay .deck {
+  font-family: 'Newsreader', serif;
+  font-style: italic;
+  font-size: 22px;
+  line-height: 1.45;
+  text-align: center;
+  max-width: 64ch;
+  margin: 0 auto 12px;
+  color: var(--ink-2);
+  font-variation-settings: "opsz" 36;
+}
+.essay .by {
+  text-align: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin-bottom: 56px;
+}
+.essay .by em { font-style: normal; color: var(--ink); }
+
+.essay-body {
+  column-count: 2;
+  column-gap: 56px;
+  column-rule: 1px solid var(--hairline);
+  font-size: 18px;
+  line-height: 1.62;
+  color: var(--ink-2);
+  font-variation-settings: "opsz" 16;
+  hyphens: auto;
+  text-align: justify;
+}
+.essay-body p { margin-bottom: 16px; }
+.essay-body p:first-of-type::first-letter {
+  font-family: 'Fraunces', serif;
+  font-weight: 800;
+  font-style: normal;
+  font-size: 88px;
+  line-height: 0.78;
+  float: left;
+  padding: 6px 12px 0 0;
+  color: var(--red);
+  font-variation-settings: "opsz" 144;
+}
+.essay-body em { font-style: italic; color: var(--ink); }
+.essay-body strong { font-weight: 600; color: var(--ink); }
+.essay-body .smcaps {
+  font-variant: small-caps;
+  letter-spacing: 0.05em;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+/* margin note */
+.margin-note {
+  border-left: 2px solid var(--red);
+  padding: 6px 0 6px 14px;
+  margin: 18px 0;
+  font-family: 'Newsreader', serif;
+  font-style: italic;
+  font-size: 15px;
+  color: var(--ink-soft);
+  break-inside: avoid;
+}
+
+/* ============== PULL QUOTE ============== */
+.pullquote {
+  padding: 64px 48px;
+  text-align: center;
+  position: relative;
+  z-index: 3;
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+  background: var(--paper-2);
+}
+.pullquote .qmark {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-size: 200px;
+  line-height: 0.7;
+  color: var(--red);
+  margin-bottom: -24px;
+  display: block;
+  font-variation-settings: "opsz" 144;
+}
+.pullquote blockquote {
+  max-width: 24ch;
+  margin: 0 auto;
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(36px, 4.5vw, 72px);
+  line-height: 1.05;
+  letter-spacing: -0.022em;
+  font-variation-settings: "opsz" 144;
+  color: var(--ink);
+}
+.pullquote blockquote em {
+  font-weight: 800;
+  color: var(--red);
+  font-style: italic;
+}
+.pullquote .attr {
+  margin-top: 36px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.pullquote .attr em { font-style: normal; color: var(--ink); }
+
+/* ============== BY THE NUMBERS ============== */
+.numbers {
+  padding: 80px 48px;
+  position: relative;
+  z-index: 3;
+}
+.numbers-inner { max-width: 1320px; margin: 0 auto; }
+.numbers .dept {
+  text-align: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--red);
+  margin-bottom: 16px;
+}
+.numbers h2 {
+  text-align: center;
+  font-family: 'Fraunces', serif;
+  font-weight: 800;
+  font-style: italic;
+  font-size: clamp(48px, 6vw, 100px);
+  line-height: 0.92;
+  letter-spacing: -0.03em;
+  font-variation-settings: "opsz" 144;
+  margin-bottom: 14px;
+}
+.numbers h2 em {
+  font-style: normal;
+  color: var(--red);
+}
+.numbers .deck {
+  text-align: center;
+  font-family: 'Newsreader', serif;
+  font-style: italic;
+  font-size: 18px;
+  color: var(--ink-soft);
+  margin-bottom: 56px;
+}
+.numbers-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 2px solid var(--rule);
+  border-left: 1px solid var(--hairline);
+}
+.fig {
+  border-right: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+  padding: 32px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  position: relative;
+  min-height: 220px;
+}
+.fig:last-child { border-right: 1px solid var(--hairline); }
+.fig .fig-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  margin-bottom: 4px;
+}
+.fig .fig-val {
+  font-family: 'Fraunces', serif;
+  font-weight: 800;
+  font-size: clamp(48px, 4.6vw, 78px);
+  line-height: 0.95;
+  letter-spacing: -0.025em;
+  font-variation-settings: "opsz" 144;
+  color: var(--ink);
+}
+.fig .fig-val em {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--red);
+}
+.fig .fig-val .unit {
+  font-family: 'Newsreader', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 0.32em;
+  letter-spacing: 0;
+  color: var(--ink-soft);
+  margin-left: 6px;
+  font-variation-settings: "opsz" 36;
+}
+.fig .fig-label {
+  font-family: 'Newsreader', serif;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--ink-2);
+  margin-top: auto;
+}
+.fig .fig-foot {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  margin-top: 6px;
+}
+.fig.span-2 { grid-column: span 2; }
+.fig.feature {
+  background: var(--paper-2);
+}
+.fig.dark {
+  background: var(--ink);
+  color: var(--paper);
+}
+.fig.dark .fig-num, .fig.dark .fig-foot { color: var(--paper-3); }
+.fig.dark .fig-val { color: var(--paper); }
+.fig.dark .fig-val em { color: #FF7F4A; }
+.fig.dark .fig-label { color: var(--paper-2); }
+
+.numbers-source {
+  margin-top: 24px;
+  text-align: center;
+  font-family: 'Newsreader', serif;
+  font-style: italic;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+/* ============== THE 14-SECOND CALL — ANNOTATED DIAGRAM ============== */
+.call {
+  padding: 80px 48px;
+  position: relative;
+  z-index: 3;
+  border-top: 1px solid var(--hairline);
+}
+.call-inner { max-width: 1180px; margin: 0 auto; }
+.call .dept {
+  text-align: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--red);
+  margin-bottom: 16px;
+}
+.call h2 {
+  text-align: center;
+  font-family: 'Fraunces', serif;
+  font-weight: 800;
+  font-size: clamp(44px, 5vw, 84px);
+  line-height: 0.96;
+  letter-spacing: -0.025em;
+  font-variation-settings: "opsz" 144;
+  margin-bottom: 16px;
+}
+.call h2 em {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--red);
+}
+.call .deck {
+  text-align: center;
+  font-family: 'Newsreader', serif;
+  font-style: italic;
+  font-size: 20px;
+  color: var(--ink-soft);
+  max-width: 60ch;
+  margin: 0 auto 56px;
+}
+.call-rail {
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  gap: 0;
+  position: relative;
+}
+.call-step {
+  display: contents;
+}
+.call-step .ts {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: var(--red);
+  padding: 28px 16px 28px 0;
+  border-right: 1px solid var(--rule);
+  text-align: right;
+  position: relative;
+}
+.call-step .ts::after {
+  content: '';
+  position: absolute;
+  right: -5px;
+  top: 32px;
+  width: 9px; height: 9px;
+  background: var(--red);
+  border-radius: 50%;
+}
+.call-step:last-child .ts::after { background: var(--ink); }
+.call-step .body {
+  padding: 28px 0 28px 32px;
+  border-bottom: 1px solid var(--hairline);
+}
+.call-step:last-child .body { border-bottom: none; }
+.call-step .body h4 {
+  font-family: 'Fraunces', serif;
+  font-weight: 700;
+  font-size: 26px;
+  letter-spacing: -0.015em;
+  margin-bottom: 8px;
+  font-variation-settings: "opsz" 36;
+}
+.call-step .body h4 em {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--red);
+}
+.call-step .body p {
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--ink-2);
+  max-width: 60ch;
+  margin-bottom: 10px;
+}
+.call-step .body .quote {
+  font-family: 'Newsreader', serif;
+  font-style: italic;
+  font-size: 16px;
+  color: var(--ink);
+  padding-left: 16px;
+  border-left: 2px solid var(--red);
+  margin-top: 10px;
+  max-width: 60ch;
+}
+.call-step .body .quote .who {
+  font-family: 'JetBrains Mono', monospace;
+  font-style: normal;
+  font-size: 9px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  display: block;
+  margin-bottom: 4px;
+}
+
+/* ============== FIELD DISPATCHES — ROOFTOPS ============== */
+.dispatches {
+  padding: 80px 48px;
+  position: relative;
+  z-index: 3;
+  background: var(--paper-2);
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+}
+.dispatches-inner { max-width: 1320px; margin: 0 auto; }
+.dispatches .dept {
+  text-align: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--red);
+  margin-bottom: 16px;
+}
+.dispatches h2 {
+  text-align: center;
+  font-family: 'Fraunces', serif;
+  font-weight: 800;
+  font-size: clamp(44px, 5vw, 84px);
+  line-height: 0.94;
+  letter-spacing: -0.025em;
+  font-variation-settings: "opsz" 144;
+  margin-bottom: 12px;
+}
+.dispatches h2 em {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--red);
+}
+.dispatches .deck {
+  text-align: center;
+  font-family: 'Newsreader', serif;
+  font-style: italic;
+  font-size: 19px;
+  color: var(--ink-soft);
+  max-width: 60ch;
+  margin: 0 auto 48px;
+}
+.disp-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 56px;
+  align-items: start;
+}
+.disp-list {
+  column-count: 2;
+  column-gap: 32px;
+  font-family: 'Newsreader', serif;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--ink-2);
+  border-top: 1px solid var(--hairline-2);
+  padding-top: 16px;
+}
+.disp-list .row {
+  display: flex; justify-content: space-between;
+  break-inside: avoid;
+  border-bottom: 1px dotted var(--hairline);
+  padding: 6px 0;
+}
+.disp-list .row .city {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.disp-map {
+  border: 1px solid var(--hairline-2);
+  background: var(--paper);
+  position: relative;
+  aspect-ratio: 1.4 / 1;
+  overflow: hidden;
+}
+.disp-map svg { width: 100%; height: 100%; display: block; }
+.disp-map-cap {
+  position: absolute;
+  bottom: 12px; right: 14px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.disp-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  margin-top: 48px;
+  padding-top: 32px;
+  border-top: 2px solid var(--rule);
+}
+.disp-stat .v {
+  font-family: 'Fraunces', serif;
+  font-weight: 800;
+  font-size: 48px;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  font-variation-settings: "opsz" 144;
+  color: var(--ink);
+}
+.disp-stat .v em { font-style: italic; font-weight: 400; color: var(--red); }
+.disp-stat .l {
+  margin-top: 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+/* ============== FOUR DESKS ============== */
+.desks {
+  padding: 80px 48px;
+  position: relative;
+  z-index: 3;
+}
+.desks-inner { max-width: 1320px; margin: 0 auto; }
+.desks .dept {
+  text-align: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--red);
+  margin-bottom: 16px;
+}
+.desks h2 {
+  text-align: center;
+  font-family: 'Fraunces', serif;
+  font-weight: 800;
+  font-size: clamp(44px, 5vw, 84px);
+  line-height: 0.94;
+  letter-spacing: -0.025em;
+  font-variation-settings: "opsz" 144;
+  margin-bottom: 14px;
+}
+.desks h2 em {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--red);
+}
+.desks .deck {
+  text-align: center;
+  font-family: 'Newsreader', serif;
+  font-style: italic;
+  font-size: 20px;
+  color: var(--ink-soft);
+  max-width: 60ch;
+  margin: 0 auto 56px;
+}
+.desk-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 2px solid var(--rule);
+}
+.desk {
+  border-right: 1px solid var(--hairline);
+  padding: 32px 28px 36px;
+  position: relative;
+}
+.desk:last-child { border-right: none; }
+.desk .num {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 56px;
+  line-height: 1;
+  color: var(--red);
+  font-variation-settings: "opsz" 144;
+  margin-bottom: 14px;
+}
+.desk .badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  display: block;
+  margin-bottom: 10px;
+}
+.desk h3 {
+  font-family: 'Fraunces', serif;
+  font-weight: 700;
+  font-size: 24px;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+  margin-bottom: 14px;
+  font-variation-settings: "opsz" 36;
+}
+.desk h3 em { font-style: italic; font-weight: 400; color: var(--red); }
+.desk p {
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink-2);
+  margin-bottom: 16px;
+}
+.desk ul {
+  list-style: none;
+  padding: 0;
+}
+.desk ul li {
+  font-family: 'Newsreader', serif;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  padding: 6px 0 6px 16px;
+  border-bottom: 1px dotted var(--hairline);
+  position: relative;
+}
+.desk ul li::before {
+  content: '§';
+  position: absolute;
+  left: 0; top: 6px;
+  color: var(--red);
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+}
+.desk ul li:last-child { border-bottom: none; }
+
+/* ============== INTERVIEW ============== */
+.interview {
+  padding: 96px 48px;
+  background: var(--paper-2);
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+  position: relative;
+  z-index: 3;
+}
+.interview-inner { max-width: 980px; margin: 0 auto; }
+.interview .dept {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--red);
+  margin-bottom: 16px;
+  text-align: center;
+}
+.interview h2 {
+  text-align: center;
+  font-family: 'Fraunces', serif;
+  font-weight: 800;
+  font-size: clamp(40px, 4.4vw, 72px);
+  line-height: 0.98;
+  letter-spacing: -0.022em;
+  font-variation-settings: "opsz" 144;
+  margin-bottom: 18px;
+}
+.interview h2 em {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--red);
+}
+.interview .by {
+  text-align: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin-bottom: 48px;
+  padding-bottom: 28px;
+  border-bottom: 3px double var(--rule);
+}
+.interview .by em { font-style: normal; color: var(--ink); }
+
+.qa {
+  font-family: 'Newsreader', serif;
+  font-size: 18px;
+  line-height: 1.65;
+  color: var(--ink-2);
+}
+.qa .q {
+  font-weight: 600;
+  color: var(--ink);
+  margin: 28px 0 8px;
+  font-size: 19px;
+  line-height: 1.5;
+}
+.qa .q::before {
+  content: 'Q.';
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--red);
+  margin-right: 10px;
+  font-size: 22px;
+}
+.qa .a {
+  margin-bottom: 28px;
+  padding-left: 28px;
+  position: relative;
+}
+.qa .a::before {
+  content: 'A.';
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--ink);
+  position: absolute;
+  left: 0; top: 0;
+  font-size: 22px;
+}
+.qa .a em { font-style: italic; color: var(--ink); }
+.qa .a strong { font-weight: 600; color: var(--ink); }
+
+/* ============== ASKED & ANSWERED ============== */
+.faq {
+  padding: 80px 48px;
+  position: relative;
+  z-index: 3;
+}
+.faq-inner { max-width: 1080px; margin: 0 auto; }
+.faq .dept {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--red);
+  margin-bottom: 16px;
+  text-align: center;
+}
+.faq h2 {
+  text-align: center;
+  font-family: 'Fraunces', serif;
+  font-weight: 800;
+  font-size: clamp(44px, 5vw, 84px);
+  line-height: 0.94;
+  letter-spacing: -0.025em;
+  font-variation-settings: "opsz" 144;
+  margin-bottom: 56px;
+}
+.faq h2 em {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--red);
+}
+.faq-list {
+  border-top: 2px solid var(--rule);
+}
+.faq-item {
+  border-bottom: 1px solid var(--hairline);
+  padding: 24px 0;
+}
+.faq-item summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex; justify-content: space-between; gap: 24px;
+  font-family: 'Fraunces', serif;
+  font-weight: 500;
+  font-size: 24px;
+  line-height: 1.3;
+  letter-spacing: -0.012em;
+  font-variation-settings: "opsz" 36;
+}
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary .toggle {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--red);
+  font-size: 28px;
+  flex-shrink: 0;
+  transition: transform 0.3s;
+  font-variation-settings: "opsz" 36;
+}
+.faq-item[open] summary .toggle { transform: rotate(45deg); }
+.faq-item .answer {
+  margin-top: 14px;
+  font-family: 'Newsreader', serif;
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--ink-2);
+  max-width: 64ch;
+}
+.faq-item .answer code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  background: var(--paper-2);
+  padding: 1px 6px;
+  border: 1px solid var(--hairline);
+  letter-spacing: 0.04em;
+}
+
+/* ============== PROPOSITION (PRICING) ============== */
+.proposition {
+  padding: 80px 48px;
+  position: relative;
+  z-index: 3;
+  background: var(--ink);
+  color: var(--paper);
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+.proposition-inner { max-width: 1180px; margin: 0 auto; }
+.proposition .dept {
+  text-align: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: #FF7F4A;
+  margin-bottom: 16px;
+}
+.proposition h2 {
+  text-align: center;
+  font-family: 'Fraunces', serif;
+  font-weight: 800;
+  font-size: clamp(44px, 5vw, 88px);
+  line-height: 0.94;
+  letter-spacing: -0.025em;
+  font-variation-settings: "opsz" 144;
+  margin-bottom: 18px;
+}
+.proposition h2 em { font-style: italic; font-weight: 400; color: #FF7F4A; }
+.proposition .deck {
+  text-align: center;
+  font-family: 'Newsreader', serif;
+  font-style: italic;
+  font-size: 20px;
+  color: rgba(244,239,230,0.7);
+  max-width: 60ch;
+  margin: 0 auto 56px;
+}
+.tiers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid rgba(244,239,230,0.2);
+  border-left: 1px solid rgba(244,239,230,0.2);
+}
+.tier {
+  border-right: 1px solid rgba(244,239,230,0.2);
+  border-bottom: 1px solid rgba(244,239,230,0.2);
+  padding: 36px 28px 32px;
+}
+.tier .name {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-size: 36px;
+  font-weight: 400;
+  color: #FF7F4A;
+  margin-bottom: 8px;
+  font-variation-settings: "opsz" 36;
+}
+.tier .price {
+  font-family: 'Fraunces', serif;
+  font-weight: 800;
+  font-size: 56px;
+  line-height: 1;
+  margin-bottom: 4px;
+  letter-spacing: -0.025em;
+  font-variation-settings: "opsz" 144;
+}
+.tier .price small {
+  font-size: 14px;
+  font-family: 'Newsreader', serif;
+  font-weight: 400;
+  font-style: italic;
+  color: rgba(244,239,230,0.6);
+  letter-spacing: 0;
+}
+.tier .scale {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(244,239,230,0.55);
+  margin-bottom: 24px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid rgba(244,239,230,0.15);
+}
+.tier ul { list-style: none; }
+.tier ul li {
+  font-family: 'Newsreader', serif;
+  font-size: 15px;
+  line-height: 1.55;
+  color: rgba(244,239,230,0.85);
+  padding: 6px 0 6px 18px;
+  position: relative;
+}
+.tier ul li::before {
+  content: '✓';
+  position: absolute; left: 0; top: 6px;
+  color: #FF7F4A;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+}
+
+/* ============== CTA / SUBSCRIBE ============== */
+.subscribe {
+  padding: 96px 48px;
+  position: relative;
+  z-index: 3;
+  text-align: center;
+}
+.subscribe-card {
+  max-width: 920px;
+  margin: 0 auto;
+  border: 2px solid var(--rule);
+  padding: 56px 48px;
+  background: var(--paper);
+  position: relative;
+}
+.subscribe-card::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border: 1px solid var(--hairline-2);
+  pointer-events: none;
+}
+.subscribe-card .stamp-corner {
+  position: absolute;
+  top: -16px; right: -16px;
+  background: var(--red);
+  color: var(--paper);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  padding: 10px 16px;
+  transform: rotate(3deg);
+}
+.subscribe .dept {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--red);
+  margin-bottom: 16px;
+}
+.subscribe h2 {
+  font-family: 'Fraunces', serif;
+  font-weight: 800;
+  font-size: clamp(44px, 5vw, 88px);
+  line-height: 0.94;
+  letter-spacing: -0.028em;
+  font-variation-settings: "opsz" 144;
+  margin-bottom: 16px;
+}
+.subscribe h2 em {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--red);
+}
+.subscribe .deck {
+  font-family: 'Newsreader', serif;
+  font-style: italic;
+  font-size: 20px;
+  color: var(--ink-soft);
+  max-width: 50ch;
+  margin: 0 auto 36px;
+}
+.subscribe .actions { display: inline-flex; gap: 12px; }
+.btn-prime {
+  background: var(--ink);
+  color: var(--paper);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  padding: 16px 28px;
+  text-decoration: none;
+  border: 1px solid var(--ink);
+  display: inline-flex; align-items: center; gap: 12px;
+  transition: all 0.2s;
+}
+.btn-prime:hover { background: var(--red); color: var(--paper); border-color: var(--red); }
+.btn-second {
+  background: transparent;
+  color: var(--ink);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  padding: 16px 28px;
+  text-decoration: none;
+  border: 1px solid var(--ink);
+}
+.btn-second:hover { background: var(--ink); color: var(--paper); }
+
+.subscribe .terms {
+  margin-top: 28px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+.subscribe .terms em { font-style: normal; color: var(--ink); }
+
+/* ============== COLOPHON / FOOTER ============== */
+.colophon {
+  padding: 56px 48px 36px;
+  border-top: 3px double var(--rule);
+  position: relative;
+  z-index: 3;
+}
+.colophon-inner {
+  max-width: 1320px; margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr 1fr;
+  gap: 48px;
+}
+.colophon h5 {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin-bottom: 16px;
+}
+.colophon ul { list-style: none; }
+.colophon ul li { padding: 4px 0; font-size: 15px; }
+.colophon ul li a {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: all 0.2s;
+}
+.colophon ul li a:hover { border-bottom-color: var(--red); color: var(--red); }
+.colophon .brand-col h3 {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 36px;
+  color: var(--red);
+  margin-bottom: 12px;
+  font-variation-settings: "opsz" 144;
+}
+.colophon .brand-col p {
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink-2);
+  max-width: 36ch;
+  margin-bottom: 14px;
+}
+.colophon .brand-col .imprint {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  line-height: 1.7;
+}
+.legal {
+  border-top: 1px solid var(--hairline);
+  margin-top: 36px;
+  padding: 18px 48px 0;
+  max-width: 1320px;
+  margin-left: auto; margin-right: auto;
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+
+/* fade-up only — restraint */
+.reveal { opacity: 0; transform: translateY(14px); transition: opacity 0.9s ease, transform 0.9s ease; }
+.reveal.in { opacity: 1; transform: translateY(0); }
+
+/* ============== RESPONSIVE ============== */
+@media (max-width: 1100px) {
+  .cover-grid { grid-template-columns: 1fr; gap: 48px; }
+  .cover-side { border-left: none; border-top: 1px solid var(--hairline-2); padding-left: 0; padding-top: 32px; }
+  .numbers-grid { grid-template-columns: repeat(2, 1fr); }
+  .desk-grid { grid-template-columns: repeat(2, 1fr); }
+  .desk:nth-child(2) { border-right: none; }
+  .tiers { grid-template-columns: 1fr; }
+  .colophon-inner { grid-template-columns: 1fr 1fr; }
+  .disp-grid { grid-template-columns: 1fr; gap: 36px; }
+  .disp-stats { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 720px) {
+  .masthead { grid-template-columns: 1fr; padding: 16px 24px; gap: 12px; text-align: center; }
+  .masthead .left, .masthead .right { justify-content: center; flex-wrap: wrap; }
+  .issue-strip { padding: 10px 24px; }
+  .cover { padding: 64px 24px 48px; }
+  .essay { padding: 48px 24px 36px; }
+  .essay-body { column-count: 1; }
+  .pullquote { padding: 56px 24px; }
+  .numbers, .call, .dispatches, .desks, .interview, .faq, .proposition, .subscribe { padding: 56px 24px; }
+  .numbers-grid { grid-template-columns: 1fr; }
+  .desk-grid { grid-template-columns: 1fr; }
+  .desk { border-right: none; border-bottom: 1px solid var(--hairline); }
+  .desk:last-child { border-bottom: none; }
+  .colophon { padding: 40px 24px 24px; }
+  .colophon-inner { grid-template-columns: 1fr; gap: 32px; }
+  .legal { padding: 18px 24px 0; }
+  .return { display: none; }
+  .call-rail { grid-template-columns: 64px 1fr; }
+  .call-step .ts { padding: 24px 12px 24px 0; font-size: 10px; }
+  .call-step .body { padding: 24px 0 24px 24px; }
+  .disp-list { column-count: 1; }
+  .disp-stats { grid-template-columns: 1fr 1fr; }
+  .subscribe-card { padding: 40px 24px; }
+  .subscribe .actions { flex-direction: column; gap: 12px; }
+}
+</style>
+</head>
+<body>
+
+<a class="return" href="../index.html">← Index</a>
+
+<header class="masthead">
+  <div class="left">
+    <span>Vol. IV</span>
+    <span>No. 04</span>
+    <span>Spring · 2026</span>
+  </div>
+  <div class="title">
+    <em>LotTech</em> Quarterly
+    <span class="sub">Field Notes from the Service Lane</span>
+  </div>
+  <div class="right">
+    <a href="#essay">Essay</a>
+    <a href="#numbers">Numbers</a>
+    <a href="#interview">Interview</a>
+    <a href="#proposition">Proposition</a>
+    <a href="#subscribe">Subscribe</a>
+  </div>
+</header>
+
+<div class="issue-strip">
+  <span>ISSN 2994-1102 · <em>Detroit · Palo Alto</em></span>
+  <span>Voice AI · Service & Parts · Heavy Equipment</span>
+  <span>Distributed to 78 dealer rooftops</span>
+  <span>$8.00 · Paid by the Word</span>
+</div>
+
+<!-- ============================== COVER ============================== -->
+<section class="cover" id="cover">
+  <div class="cover-grid">
+    <div>
+      <div class="kicker">The Cover Story · Issue 04</div>
+      <h1>Never miss <em>a damn call.</em></h1>
+      <p class="standfirst">A field report on what happens when the service-and-parts desk stops rolling to voicemail — and the BDC stops taking three full-time chairs to do the work of one quiet voice.</p>
+      <div class="byline">
+        <span>By <em>The Editors</em></span>
+        <span>Photographs <em>S. R. Walden</em></span>
+        <span>Filed <em>Spring 2026</em></span>
+        <span>Reading time <em>14 minutes</em></span>
+      </div>
+    </div>
+    <aside class="cover-side">
+      <div class="stamp">
+        <span class="ribbon">In this issue</span>
+        <h4>The Voicemail Problem</h4>
+        <p>One in four service calls, by the industry's own count, goes unanswered between 7am and 7pm. We followed a single rooftop in suburban Virginia for ninety days to find out where the money went — and what brought it back.</p>
+        <div class="num">+$127k<small>recovered · 90 days · Colonial VW</small></div>
+      </div>
+      <div class="stamp" style="background: var(--paper-3);">
+        <span class="ribbon" style="background: var(--ink);">Departments</span>
+        <h4>Also inside</h4>
+        <p style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; line-height: 2; color: var(--ink-2);">
+          Field Dispatches · 78 Rooftops<br>
+          The Fourteen-Second Call<br>
+          Four Desks, One Voice<br>
+          An Interview with M. D'Antonio<br>
+          Asked &amp; Answered · The FAQ<br>
+          The Proposition · Pricing
+        </p>
+      </div>
+    </aside>
+  </div>
+  <div class="dingbat">❦ &nbsp; ❦ &nbsp; ❦</div>
+</section>
+
+<!-- ============================== ESSAY ============================== -->
+<div class="folio">
+  <span class="pg">Page 04</span>
+  <span>The Essay · LotTech Quarterly</span>
+  <span class="pg">Page 05</span>
+</div>
+
+<section class="essay reveal" id="essay">
+  <div class="essay-inner">
+    <div class="dept">— Feature Essay · 2,400 Words</div>
+    <h2>The store is open. <em>The phone is not.</em></h2>
+    <p class="deck">A meditation on the most expensive twenty seconds in a dealership: the moment a customer calls the service line and reaches no one at all.</p>
+    <p class="by">By <em>The Editors</em> · Photographs by <em>S. R. Walden</em> · Filed from <em>Manassas, Virginia</em></p>
+
+    <div class="essay-body">
+      <p><span class="smcaps">It is a Tuesday at half past noon</span> in the parts department of Colonial Volkswagen, and the phone is ringing. Anthony, who has worked the counter here for nine years, is on hold with Reynolds &amp; Reynolds about a glove-compartment harness. A second line goes off in the corner. He glances at it. He cannot answer it. The third ring. The fourth. By the seventh, the call has rolled to a voicemail box that will be checked, perhaps, on Friday.</p>
+
+      <p>The customer is named Marcus. He has a 2017 Jetta. He needs a control arm. He hangs up and dials Pep Boys.</p>
+
+      <p>This is the most expensive twenty seconds in the modern American dealership, and almost no one is measuring it. According to the National Automobile Dealers Association's 2025 annual ledger, an average rooftop misses <strong>twenty-six percent</strong> of its inbound service-and-parts calls. The rooftop in question — Colonial VW — was missing thirty-one percent. Across the industry, the calls that vanish into voicemail represent something on the order of four billion dollars in unrealized service-and-parts revenue per year. <em>It is not a leaking pipe. It is a faucet running into the parking lot.</em></p>
+
+      <div class="margin-note">
+        The author placed eleven test calls to dealerships within a fifty-mile radius. Six rolled to voicemail. Two reached a hold loop that exceeded four minutes. Three were answered by a human being.
+      </div>
+
+      <p>The conventional fix has been the <span class="smcaps">Business Development Center</span> — a back-room call team, three or four headsets thick, paid sixteen dollars an hour to mash buttons inside CDK and sound cheerful at lunchtime. The BDC is a reasonable answer to a 1998 problem. It is an embarrassing answer to a 2026 one. A modern dealer group spends, on average, between $180,000 and $260,000 a year per rooftop on its phone-answering apparatus, and still misses one in four calls.</p>
+
+      <p>Enter LotTech, a voice-AI company founded in 2024 by two former Tekion engineers who got tired of explaining to their parents what they did for a living. Their pitch is small, almost embarrassingly small: <em>answer the phone</em>. Not "transform the customer journey." Not "synergize service touchpoints." Just answer the phone — every time, in the dealer's voice, on the first ring, at any hour, without putting anyone on hold.</p>
+
+      <p>What the system does, technically, is mundane to anyone who has been near a contemporary AI workload: it pairs a low-latency voice model with a thin layer of dealership-specific tooling — a VIN decoder bolted to the NHTSA database, a parts-catalog lookup wired into the dealer's <span class="smcaps">DMS</span> (CDK, Reynolds &amp; Reynolds, Tekion, Dealertrack, Auto/Mate are all natively supported), and a calendar API that writes appointments back to the service-lane scheduler. None of this is novel. What is novel is that the entire stack is tuned, relentlessly, to one verb: <em>book</em>.</p>
+
+      <p>Walk into the parts office at Colonial VW today, and there is a small black box behind the counter, smaller than a Sonos. It is, technically, redundant — the system runs in the cloud, latency-tuned to two hundred and twenty milliseconds, faster than the average human pickup time. The box is mostly there because Mark D'Antonio, the fixed-operations director, wanted something to look at. <em>"It feels weird,"</em> he told us, <em>"to pay something a salary that's not in the building."</em></p>
+
+      <p>The numbers, ninety days in, were these: a rooftop that had been missing thirty-one percent of inbound calls now missed four-tenths of one percent. Average hold time fell from three minutes and forty-eight seconds to zero — there is no hold; the agent cannot put you on hold; that is, in fact, the entire point. Recovered service-and-parts revenue, audited from inside the DMS, came in at <strong>one hundred and twenty-seven thousand four hundred and forty-two dollars</strong>. The BDC, which had run three full-time seats, was reduced to one. <em>"We didn't fire anyone,"</em> Mark said, more than once. <em>"We let two of them go to the lane. They make better money out there anyway."</em></p>
+
+      <div class="margin-note">
+        On the question of whether customers know they are speaking with software: the system identifies itself when asked. Pilot stores report a customer-satisfaction score of 4.92 out of 5 — higher than the human BDC scored.
+      </div>
+
+      <p>The skeptic's objection — <em>but does it sound like a person</em> — is, by 2026, a question that no longer pays its way. It does. We listened to forty-one calls. The agent introduces itself as <em>"the service desk at Colonial Volkswagen,"</em> not as an AI, and answers honestly when pressed. Most callers do not press. Most callers are calling because their check-engine light is on and they would like to talk to someone who can do something about it. The agent does the something. The customer says <em>thank you</em>. The recording, when you listen back, is unremarkable in exactly the way a good service interaction is supposed to be.</p>
+
+      <p>What the system <em>cannot</em> do is the warranty edge case, the recall lookup, the angry call about a misdiagnosed transmission. Roughly twelve percent of calls are warm-transferred to a human advisor — <em>warm</em> in the literal sense; the agent passes a written summary of the conversation to the advisor before the line is opened. The other eighty-eight percent — the routine VIN, the routine quote, the routine appointment — are handled in fourteen seconds, on average, end to end.</p>
+
+      <p>Multiply this across seventy-eight rooftops, the network LotTech now serves, and you arrive at the central, slightly boring, mostly true insight of the company: <em>the cheapest revenue in the modern dealership is the revenue you were already supposed to have.</em> Marcus, the 2017 Jetta owner, did not need a marketing campaign. He had already called. Someone, finally, picked up.</p>
+
+      <p>This is, in the end, a magazine about service. The lane is open. The bay is empty. The phone is ringing. Pick up. <span style="color: var(--red);">¶</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== PULL QUOTE ============================== -->
+<div class="pullquote reveal">
+  <span class="qmark">"</span>
+  <blockquote>We capture revenue on calls that <em>used to go to voicemail.</em> It's on the P&amp;L every Monday morning.</blockquote>
+  <div class="attr">— <em>Mark D'Antonio</em>, Fixed-Ops Director, Colonial Volkswagen</div>
+</div>
+
+<!-- ============================== BY THE NUMBERS ============================== -->
+<div class="folio">
+  <span class="pg">Page 12</span>
+  <span>By the Numbers · LotTech Quarterly</span>
+  <span class="pg">Page 13</span>
+</div>
+
+<section class="numbers reveal" id="numbers">
+  <div class="numbers-inner">
+    <div class="dept">— A Statistical Report</div>
+    <h2><em>By</em> the numbers.</h2>
+    <p class="deck">Ninety-day pilot data, audited from inside the DMS at one rooftop in suburban Virginia. The figures, where rounded, are rounded down.</p>
+
+    <div class="numbers-grid">
+      <div class="fig feature span-2">
+        <div class="fig-num">— Headline figure</div>
+        <div class="fig-val">+$127,442<span class="unit">recovered</span></div>
+        <div class="fig-label">Net service-and-parts revenue, ninety days, single rooftop. Audited from CDK.</div>
+        <div class="fig-foot">▸ Source · Colonial VW · Q1 2026</div>
+      </div>
+      <div class="fig">
+        <div class="fig-num">01 / Calls answered</div>
+        <div class="fig-val">99.6<em>%</em></div>
+        <div class="fig-label">From a baseline of sixty-two percent. The other four-tenths were system maintenance windows.</div>
+      </div>
+      <div class="fig">
+        <div class="fig-num">02 / Avg hold time</div>
+        <div class="fig-val">0:00</div>
+        <div class="fig-label">There is no hold. The system cannot, by design, put a caller on hold.</div>
+      </div>
+      <div class="fig dark">
+        <div class="fig-num">03 / Calls handled</div>
+        <div class="fig-val">4,218</div>
+        <div class="fig-label">Inbound, service and parts, full duplex. Of these, 88% were closed without a human transfer.</div>
+        <div class="fig-foot">▸ 90 days · single rooftop</div>
+      </div>
+      <div class="fig">
+        <div class="fig-num">04 / First-call resolution</div>
+        <div class="fig-val">98<em>%</em></div>
+        <div class="fig-label">Customer's request handled to completion in a single call.</div>
+      </div>
+      <div class="fig">
+        <div class="fig-num">05 / Avg call length</div>
+        <div class="fig-val">0:54</div>
+        <div class="fig-label">Routine VIN-decode-quote-book interaction, end to end.</div>
+      </div>
+      <div class="fig">
+        <div class="fig-num">06 / Pickup latency</div>
+        <div class="fig-val">220<span class="unit">ms</span></div>
+        <div class="fig-label">From inbound ring to first audible word. Faster than most humans.</div>
+      </div>
+      <div class="fig dark">
+        <div class="fig-num">07 / CSAT score</div>
+        <div class="fig-val">4.92<em>★</em></div>
+        <div class="fig-label">Higher than the human-staffed BDC at the same rooftop scored over the prior three quarters.</div>
+      </div>
+      <div class="fig">
+        <div class="fig-num">08 / BDC headcount</div>
+        <div class="fig-val">3 → <em>1</em></div>
+        <div class="fig-label">Two seats redeployed to the service lane, not eliminated. The lane pays better.</div>
+      </div>
+      <div class="fig">
+        <div class="fig-num">09 / Time to live</div>
+        <div class="fig-val">48<span class="unit">hours</span></div>
+        <div class="fig-label">From contract signed to live on the dealership's number, with greeting mirrored.</div>
+      </div>
+      <div class="fig feature span-2">
+        <div class="fig-num">10 / Network scale</div>
+        <div class="fig-val">78<span class="unit">rooftops</span></div>
+        <div class="fig-label">Dealerships running LotTech as of this issue, distributed across thirty-one states. New activations weekly.</div>
+        <div class="fig-foot">▸ Map · see opposite page</div>
+      </div>
+    </div>
+
+    <p class="numbers-source">— Source: Colonial Volkswagen DMS audit, Q1 2026, supplemented by LotTech network telemetry. Figures verified against CDK appointment writes and parts-counter receipts. The report is available, in full, on request.</p>
+  </div>
+</section>
+
+<!-- ============================== THE 14-SECOND CALL ============================== -->
+<div class="folio">
+  <span class="pg">Page 16</span>
+  <span>An Annotated Call · LotTech Quarterly</span>
+  <span class="pg">Page 17</span>
+</div>
+
+<section class="call reveal" id="call">
+  <div class="call-inner">
+    <div class="dept">— Department · The Annotated Transcript</div>
+    <h2>The fourteen-<em>second</em> call.</h2>
+    <p class="deck">A real inbound call, transcribed in full and annotated. Time runs from the first ring to a confirmed appointment in the DMS. Names changed; everything else is verbatim.</p>
+
+    <div class="call-rail">
+      <div class="call-step">
+        <div class="ts">00:00.0</div>
+        <div class="body">
+          <h4>Inbound · <em>the ring.</em></h4>
+          <p>Phone rings on the parts line at Colonial VW. The system picks up before the second ring with the dealership's branded greeting, voiced in a register the dealer pre-approved.</p>
+          <div class="quote"><span class="who">Voice Agent</span>"Service department at Colonial Volkswagen, this is Lottie — what's going on with your vehicle today?"</div>
+        </div>
+      </div>
+      <div class="call-step">
+        <div class="ts">00:02.4</div>
+        <div class="body">
+          <h4>VIN · <em>decode.</em></h4>
+          <p>Caller offers a VIN. The system reads it back, queries NHTSA + the dealer's CDK in parallel, returns year/make/model/trim/engine in under half a second, and confirms aloud.</p>
+          <div class="quote"><span class="who">Voice Agent</span>"Got it — 2017 Jetta 1.4T, four-door manual. Sound right?"</div>
+        </div>
+      </div>
+      <div class="call-step">
+        <div class="ts">00:05.8</div>
+        <div class="body">
+          <h4>Parts lookup · <em>availability.</em></h4>
+          <p>Caller asks about a control-arm replacement. The system queries the DMS parts catalog, applies the dealer's markup rules, and quotes price and lead time without leaving the conversation.</p>
+          <div class="quote"><span class="who">Voice Agent</span>"Front lower control arm, in stock at the warehouse — three forty-two with labor, ready Friday."</div>
+        </div>
+      </div>
+      <div class="call-step">
+        <div class="ts">00:09.1</div>
+        <div class="body">
+          <h4>Booking · <em>writeback.</em></h4>
+          <p>Caller confirms. The system writes the appointment directly to the DMS scheduler — not a CSV, not a scrape, not an export — and reads back the confirmation in real time.</p>
+          <div class="quote"><span class="who">Voice Agent</span>"Booked you Friday at 9:30 with Mike on Lane 4. We'll text the reminder."</div>
+        </div>
+      </div>
+      <div class="call-step">
+        <div class="ts">00:14.0</div>
+        <div class="body">
+          <h4>Disposition · <em>the close.</em></h4>
+          <p>The call ends. The system writes a structured summary to the advisor's queue: VIN, customer, complaint, parts ordered, appointment time. Mike sees it on his lane tablet ten seconds before the customer arrives Friday.</p>
+          <div class="quote"><span class="who">Voice Agent</span>"Anything else? — Alright, talk soon."</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== FIELD DISPATCHES ============================== -->
+<div class="folio">
+  <span class="pg">Page 22</span>
+  <span>Field Dispatches · LotTech Quarterly</span>
+  <span class="pg">Page 23</span>
+</div>
+
+<section class="dispatches reveal" id="dispatches">
+  <div class="dispatches-inner">
+    <div class="dept">— Field Dispatches</div>
+    <h2>Seventy-eight rooftops, <em>one dispatch.</em></h2>
+    <p class="deck">A partial roll-call of the dealerships now running LotTech in production. The list is updated as activations clear shadow-mode.</p>
+
+    <div class="disp-grid">
+      <div class="disp-list">
+        <div class="row"><span>Colonial Volkswagen</span><span class="city">Manassas, VA</span></div>
+        <div class="row"><span>Kia of Safford</span><span class="city">Salisbury, MD</span></div>
+        <div class="row"><span>Jim Ellis Auto Group</span><span class="city">Atlanta, GA</span></div>
+        <div class="row"><span>Larry H. Miller Honda</span><span class="city">Murray, UT</span></div>
+        <div class="row"><span>Palmen Motors</span><span class="city">Kenosha, WI</span></div>
+        <div class="row"><span>Ferman of Brandon</span><span class="city">Brandon, FL</span></div>
+        <div class="row"><span>Crestline Ford</span><span class="city">Wichita, KS</span></div>
+        <div class="row"><span>Riverton Chevrolet</span><span class="city">Riverton, WY</span></div>
+        <div class="row"><span>Bayside Toyota</span><span class="city">Prince Frederick, MD</span></div>
+        <div class="row"><span>Howard Bentley Buick</span><span class="city">Albertville, AL</span></div>
+        <div class="row"><span>Yark Subaru</span><span class="city">Toledo, OH</span></div>
+        <div class="row"><span>Findlay Acura</span><span class="city">Henderson, NV</span></div>
+        <div class="row"><span>Phil Long Hyundai</span><span class="city">Colorado Springs, CO</span></div>
+        <div class="row"><span>Hendrick Lexus</span><span class="city">Charlotte, NC</span></div>
+        <div class="row"><span>Stevenson-Hendrick</span><span class="city">Wilmington, NC</span></div>
+        <div class="row"><span>Gettel Toyota</span><span class="city">Bradenton, FL</span></div>
+        <div class="row"><span>Faulkner Mazda</span><span class="city">Trevose, PA</span></div>
+        <div class="row"><span>Galpin Ford</span><span class="city">North Hills, CA</span></div>
+        <div class="row"><span>...and 60 more rooftops</span><span class="city">31 states</span></div>
+      </div>
+      <div class="disp-map">
+        <svg viewBox="0 0 600 400" xmlns="http://www.w3.org/2000/svg">
+          <!-- US outline (very simplified) -->
+          <path d="M 60 200 Q 80 120 180 110 L 280 100 Q 380 95 480 110 L 540 130 L 545 175 L 525 225 L 490 270 L 440 300 L 360 320 L 270 325 L 180 305 L 120 275 L 80 240 Z"
+                fill="rgba(15,14,12,0.04)" stroke="rgba(15,14,12,0.32)" stroke-width="0.8"/>
+          <!-- pin markers -->
+          <g fill="#B31E1E">
+            <circle cx="430" cy="180" r="4"/><!-- VA -->
+            <circle cx="420" cy="195" r="3"/><!-- MD -->
+            <circle cx="395" cy="245" r="3.5"/><!-- GA -->
+            <circle cx="180" cy="180" r="3"/><!-- UT -->
+            <circle cx="345" cy="135" r="3"/><!-- WI -->
+            <circle cx="385" cy="280" r="3.5"/><!-- FL Brandon -->
+            <circle cx="295" cy="195" r="3"/><!-- KS -->
+            <circle cx="220" cy="160" r="3"/><!-- WY -->
+            <circle cx="395" cy="290" r="3"/><!-- FL Bradenton -->
+            <circle cx="380" cy="225" r="3"/><!-- AL -->
+            <circle cx="410" cy="155" r="3"/><!-- OH -->
+            <circle cx="135" cy="195" r="3"/><!-- NV -->
+            <circle cx="225" cy="200" r="3"/><!-- CO -->
+            <circle cx="410" cy="220" r="3"/><!-- NC -->
+            <circle cx="425" cy="225" r="3"/><!-- NC Wilmington -->
+            <circle cx="430" cy="170" r="3"/><!-- PA -->
+            <circle cx="105" cy="215" r="3"/><!-- CA -->
+            <circle cx="270" cy="270" r="3"/><!-- TX -->
+            <circle cx="200" cy="220" r="3"/><!-- OK-ish -->
+            <circle cx="300" cy="155" r="3"/><!-- IA -->
+            <circle cx="375" cy="170" r="3"/><!-- IN -->
+            <circle cx="350" cy="180" r="3"/><!-- IL -->
+            <circle cx="370" cy="125" r="2.5"/><!-- MI -->
+            <circle cx="140" cy="155" r="3"/><!-- ID -->
+            <circle cx="125" cy="135" r="3"/><!-- WA -->
+            <circle cx="120" cy="170" r="3"/><!-- OR -->
+            <circle cx="450" cy="155" r="3"/><!-- NJ -->
+            <circle cx="250" cy="240" r="3"/><!-- NM -->
+            <circle cx="465" cy="140" r="3"/><!-- NY -->
+            <circle cx="455" cy="205" r="3"/><!-- TN -->
+            <circle cx="370" cy="260" r="3"/><!-- MS -->
+          </g>
+          <g fill="rgba(179,30,30,0.35)">
+            <circle cx="430" cy="180" r="9"/>
+            <circle cx="395" cy="245" r="8"/>
+            <circle cx="180" cy="180" r="7"/>
+            <circle cx="385" cy="280" r="8"/>
+            <circle cx="105" cy="215" r="9"/>
+          </g>
+        </svg>
+        <span class="disp-map-cap">▸ live network · spring 2026</span>
+      </div>
+    </div>
+
+    <div class="disp-stats">
+      <div class="disp-stat">
+        <div class="v">78</div>
+        <div class="l">Active rooftops</div>
+      </div>
+      <div class="disp-stat">
+        <div class="v">31</div>
+        <div class="l">States covered</div>
+      </div>
+      <div class="disp-stat">
+        <div class="v">12,847</div>
+        <div class="l">Calls handled · today</div>
+      </div>
+      <div class="disp-stat">
+        <div class="v"><em>99.998%</em></div>
+        <div class="l">Network uptime · trailing 90d</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== FOUR DESKS ============================== -->
+<div class="folio">
+  <span class="pg">Page 28</span>
+  <span>Four Desks, One Voice · LotTech Quarterly</span>
+  <span class="pg">Page 29</span>
+</div>
+
+<section class="desks reveal" id="desks">
+  <div class="desks-inner">
+    <div class="dept">— A Department for Every Reader</div>
+    <h2>Same product. <em>Four different views.</em></h2>
+    <p class="deck">A reading guide for the parts manager, the fixed-ops director, the general manager, and the service advisor — each of whom sees a different LotTech.</p>
+
+    <div class="desk-grid">
+      <div class="desk">
+        <div class="num">i.</div>
+        <span class="badge">Parts Managers</span>
+        <h3>Stop dropping calls during <em>the lunch rush.</em></h3>
+        <p>Stop mis-keying VINs. The agent decodes, cross-references your DMS, confirms availability, and quotes — all before the customer finishes their sentence.</p>
+        <ul>
+          <li>VIN to year-make-model in 0.4 seconds</li>
+          <li>Live DMS inventory check</li>
+          <li>Auto-quote with your markup rules</li>
+        </ul>
+      </div>
+      <div class="desk">
+        <div class="num">ii.</div>
+        <span class="badge">Fixed-Ops Directors</span>
+        <h3>The dashboard you've been <em>asking the BDC for.</em></h3>
+        <p>Every call logged, every dropped lead surfaced, every advisor's load tracked — without the BDC. The audit trail you can read on the train home.</p>
+        <ul>
+          <li>Real-time call analytics</li>
+          <li>Recovered-revenue scoreboard</li>
+          <li>Advisor load balancing</li>
+        </ul>
+      </div>
+      <div class="desk">
+        <div class="num">iii.</div>
+        <span class="badge">General Managers</span>
+        <h3>One number. Service &amp; parts. <em>Whole rooftop.</em></h3>
+        <p>Tied to your CDK / Reynolds / Tekion. Tied to your bottom line. Roll it up across stores and watch the dial move on the monthly review.</p>
+        <ul>
+          <li>Multi-rooftop rollup</li>
+          <li>DMS-native reporting</li>
+          <li>Dollar-per-call attribution</li>
+        </ul>
+      </div>
+      <div class="desk">
+        <div class="num">iv.</div>
+        <span class="badge">Service Advisors</span>
+        <h3>Your phone stops ringing for <em>VIN questions.</em></h3>
+        <p>Appointments arrive pre-qualified, with customer summaries on the lane tablet. You go back to actually advising — which, presumably, is what you came in for.</p>
+        <ul>
+          <li>Pre-qualified bookings</li>
+          <li>Customer summaries on the lane</li>
+          <li>Drive-time intelligence</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== INTERVIEW ============================== -->
+<div class="folio">
+  <span class="pg">Page 34</span>
+  <span>The Interview · LotTech Quarterly</span>
+  <span class="pg">Page 35</span>
+</div>
+
+<section class="interview reveal" id="interview">
+  <div class="interview-inner">
+    <div class="dept">— The Interview</div>
+    <h2>"We didn't fire anyone. <em>We let two of them go to the lane.</em>"</h2>
+    <p class="by">A conversation with <em>Mark D'Antonio</em>, fixed-operations director at Colonial Volkswagen, conducted in the parts back room over two cups of bad coffee · Filed by <em>S. R. Walden</em></p>
+
+    <div class="qa">
+      <p class="q">Walk us through what changed when LotTech went live.</p>
+      <p class="a">The day we forwarded the parts line, I sat in my office watching the call log refresh. We'd been used to seeing voicemail icons stack up by lunchtime — sometimes thirty, forty by 2pm. That afternoon, zero. By Friday I thought the system was broken. It wasn't broken. It was just answering them.</p>
+
+      <p class="q">Did it feel strange?</p>
+      <p class="a">It felt <em>uncomfortable</em>, which is different. I'd hired three people to answer a phone, and now a piece of software was doing it better. That's a feeling, you know. I sat with it for a couple weeks. Then I looked at the recovered-revenue number and I stopped sitting with it.</p>
+
+      <p class="q">What did you do with the BDC team?</p>
+      <p class="a">Not what people assume. We didn't fire anyone. Two of the three asked to move to the service lane — they make better money out there on a per-deal basis, and it's frankly more interesting work. The third stayed on as a customer-experience lead, which mostly means she handles the twelve percent of calls LotTech routes to a human. She's happier. I'm happier. Nobody's saying any of that out loud at the regional meeting, but everyone's thinking it.</p>
+
+      <p class="q">What about the customers — do they know?</p>
+      <p class="a">If they ask, we tell them. We're not running a Turing test. But the volume of customers who ask is — I don't know — three percent? Four? Most people just want to fix their car. They got their part, they got their appointment, nobody put them on hold. Our CSAT went up after we deployed it. I had to read the report twice.</p>
+
+      <p class="q">What was the hardest part of the rollout?</p>
+      <p class="a">Honestly? Trusting it for the first weekend. We had it shadow our team for forty-eight hours — listening to calls, drafting responses for our review, not actually speaking. Once we flipped the switch and it started talking, I checked every transcript for a week. Then every other day. Then I stopped checking.</p>
+
+      <p class="q">What advice would you give a fixed-ops director considering it?</p>
+      <p class="a">Don't pilot it on your slowest store. <em>Pilot it on your busiest one.</em> The whole point is the volume. If you put it on a rooftop with twelve calls a day, you'll learn nothing and you'll feel like you wasted a quarter. Put it on the rooftop where the phone rings off the hook on Saturday morning. That's where you'll see the number move.</p>
+
+      <p class="q">Do you miss the BDC?</p>
+      <p class="a">I miss <em>the people.</em> I don't miss the BDC. Those are different things.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== ASKED & ANSWERED ============================== -->
+<div class="folio">
+  <span class="pg">Page 42</span>
+  <span>Asked &amp; Answered · LotTech Quarterly</span>
+  <span class="pg">Page 43</span>
+</div>
+
+<section class="faq reveal" id="faq">
+  <div class="faq-inner">
+    <div class="dept">— Asked &amp; Answered</div>
+    <h2>The questions <em>we get first.</em></h2>
+
+    <div class="faq-list">
+      <details class="faq-item" open>
+        <summary>How fast can we go live? <span class="toggle">+</span></summary>
+        <div class="answer">Forty-eight hours from contract signed. We forward your service-and-parts numbers, mirror your greeting in your dealership's voice, and run a 24-hour shadow mode where the system listens and writes proposed responses for your team to approve. Day two, it answers live.</div>
+      </details>
+      <details class="faq-item">
+        <summary>Does it integrate with our DMS? <span class="toggle">+</span></summary>
+        <div class="answer">Native: <code>CDK</code>, <code>Reynolds &amp; Reynolds</code>, <code>Tekion</code>, <code>Dealertrack</code>, <code>Auto/Mate</code>. We write appointments and parts orders directly — no scraping, no exports, no CSV imports. If you're on something else, we plug in via your DMS API in roughly a week.</div>
+      </details>
+      <details class="faq-item">
+        <summary>Will customers know they're talking to AI? <span class="toggle">+</span></summary>
+        <div class="answer">Only if they ask, in which case we are honest. Our pilot stores see a 4.92★ average customer-satisfaction score — higher than their human-staffed BDC scored on the same line. Most customers do not notice and do not care; they got their part, they got their appointment, and nobody put them on hold.</div>
+      </details>
+      <details class="faq-item">
+        <summary>What about complex calls — warranty, recalls, weird stuff? <span class="toggle">+</span></summary>
+        <div class="answer">Routed. The system detects edge cases and warm-transfers to your advisor with a written summary of what's been said so far. About 12% of inbound calls get routed; the rest, the system handles end-to-end.</div>
+      </details>
+      <details class="faq-item">
+        <summary>What does it cost? <span class="toggle">+</span></summary>
+        <div class="answer">Three tiers, all flat monthly, no per-call billing or overage: <code>Solo</code> at $2,800/mo for a single rooftop, <code>Group</code> at $2,200/mo per store for three or more, and <code>Enterprise</code> for fifteen-plus rooftops on custom terms. Every tier includes setup, integration, and the dashboard.</div>
+      </details>
+      <details class="faq-item">
+        <summary>Can we kill it if it's not working? <span class="toggle">+</span></summary>
+        <div class="answer">Thirty-day exit clause from the day you sign. Forward your numbers back to your front desk, we hand over the call logs in standard format, you owe us nothing past that month. No claw-back, no termination fee.</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== PROPOSITION ============================== -->
+<div class="folio">
+  <span class="pg">Page 48</span>
+  <span>The Proposition · LotTech Quarterly</span>
+  <span class="pg">Page 49</span>
+</div>
+
+<section class="proposition reveal" id="proposition">
+  <div class="proposition-inner">
+    <div class="dept">— The Proposition</div>
+    <h2>Three tiers. <em>Flat monthly.</em></h2>
+    <p class="deck">No per-call billing. No overage. No surprises. Every tier includes setup, integration, and the dashboard. Thirty-day exit, every tier.</p>
+
+    <div class="tiers">
+      <div class="tier">
+        <div class="name">Solo</div>
+        <div class="price">$2,800<small> / month</small></div>
+        <div class="scale">— Single rooftop</div>
+        <ul>
+          <li>One service-and-parts line</li>
+          <li>Native DMS integration</li>
+          <li>Branded greeting · your voice</li>
+          <li>Live dashboard</li>
+          <li>48-hour activation</li>
+          <li>30-day exit clause</li>
+        </ul>
+      </div>
+      <div class="tier">
+        <div class="name">Group</div>
+        <div class="price">$2,200<small> / store / month</small></div>
+        <div class="scale">— Three or more rooftops</div>
+        <ul>
+          <li>Multi-rooftop rollup</li>
+          <li>Cross-store routing rules</li>
+          <li>Dollar-per-call attribution</li>
+          <li>Centralized dashboard</li>
+          <li>Priority onboarding</li>
+          <li>Dedicated CSM</li>
+        </ul>
+      </div>
+      <div class="tier">
+        <div class="name">Enterprise</div>
+        <div class="price">Custom<small> · 15+ rooftops</small></div>
+        <div class="scale">— Networks &amp; dealer groups</div>
+        <ul>
+          <li>Custom DMS connectors</li>
+          <li>Voice-of-brand training</li>
+          <li>SAML / SSO</li>
+          <li>BAA available</li>
+          <li>SLA · 99.99%</li>
+          <li>Quarterly business review</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== SUBSCRIBE / CTA ============================== -->
+<div class="folio">
+  <span class="pg">Page 56</span>
+  <span>Subscribe · LotTech Quarterly</span>
+  <span class="pg">Page 57</span>
+</div>
+
+<section class="subscribe reveal" id="subscribe">
+  <div class="subscribe-card">
+    <span class="stamp-corner">No commitment</span>
+    <div class="dept">— A 20-Minute Demo</div>
+    <h2>Stop missing the <em>damn phone.</em></h2>
+    <p class="deck">A 20-minute demo. We plug LotTech into your service-and-parts numbers, let it run for seven days, and send you the recovered-revenue report. Decide what you'd like to do then.</p>
+    <div class="actions">
+      <a href="#" class="btn-prime">Book your demo →</a>
+      <a href="#proposition" class="btn-second">See pricing</a>
+    </div>
+    <div class="terms">
+      First call answered <em>before the second ring</em> · 48-hour activation · 30-day exit clause
+    </div>
+  </div>
+</section>
+
+<!-- ============================== COLOPHON ============================== -->
+<footer class="colophon">
+  <div class="colophon-inner">
+    <div class="brand-col">
+      <h3>LotTech</h3>
+      <p>Voice AI for the service &amp; parts desk. Built for dealerships who hate hold music as much as their customers do.</p>
+      <div class="imprint">
+        Detroit · Palo Alto<br>
+        Founded 2024<br>
+        Issue No. 04 · Spring 2026
+      </div>
+    </div>
+    <div>
+      <h5>Product</h5>
+      <ul>
+        <li><a href="#">Voice Agent</a></li>
+        <li><a href="#">Dashboard</a></li>
+        <li><a href="#">Integrations</a></li>
+        <li><a href="#proposition">Pricing</a></li>
+      </ul>
+    </div>
+    <div>
+      <h5>Departments</h5>
+      <ul>
+        <li><a href="#essay">The Essay</a></li>
+        <li><a href="#numbers">By the Numbers</a></li>
+        <li><a href="#interview">The Interview</a></li>
+        <li><a href="#faq">Asked &amp; Answered</a></li>
+      </ul>
+    </div>
+    <div>
+      <h5>Office</h5>
+      <ul>
+        <li><a href="#">About</a></li>
+        <li><a href="#">Customers</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="legal">
+    <span>© 2026 LotTech Voice AI · Detroit · Palo Alto</span>
+    <span>ISSN 2994-1102 · Vol. IV · No. 04</span>
+    <span>Set in Fraunces &amp; Newsreader · Printed on the cloud</span>
+  </div>
+</footer>
+
+<script>
+// minimal reveal-on-scroll — restraint
+(function() {
+  if (!('IntersectionObserver' in window)) {
+    document.querySelectorAll('.reveal').forEach(function(el) { el.classList.add('in'); });
+    return;
+  }
+  var io = new IntersectionObserver(function(entries) {
+    entries.forEach(function(e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  document.querySelectorAll('.reveal').forEach(function(el) { io.observe(el); });
+})();
+</script>
+
+</body>
+</html>

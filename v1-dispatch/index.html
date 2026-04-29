@@ -1,0 +1,1849 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LOTTECH // VOICE AI · SERVICE & PARTS DISPATCH</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil+Display:wght@400;700;900&family=Archivo+Narrow:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0F0303;
+  --bg-2: #1A0606;
+  --bg-3: #2A0B0B;
+  --red: #FF2D2D;
+  --red-deep: #C8102E;
+  --red-glow: rgba(255,45,45,0.45);
+  --amber: #FFB000;
+  --bone: #F2EBE0;
+  --concrete: #5A5550;
+  --cyan: #7AFFE0;
+  --ink: #0A0606;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--bone);
+  font-family: 'Archivo Narrow', sans-serif;
+  overflow-x: hidden;
+  position: relative;
+  -webkit-font-smoothing: antialiased;
+}
+body::before {
+  content: '';
+  position: fixed; inset: 0; pointer-events: none; z-index: 100;
+  background-image: repeating-linear-gradient(0deg, rgba(0,0,0,0.22) 0, rgba(0,0,0,0.22) 1px, transparent 1px, transparent 3px);
+  mix-blend-mode: multiply;
+}
+body::after {
+  content: '';
+  position: fixed; inset: 0; pointer-events: none; z-index: 99;
+  background:
+    radial-gradient(ellipse at 50% 0%, transparent 35%, rgba(0,0,0,0.55) 100%),
+    radial-gradient(ellipse at 50% 100%, transparent 30%, rgba(0,0,0,0.65) 100%);
+}
+
+.scroll-prog {
+  position: fixed; top: 0; left: 0; right: 0;
+  height: 2px; z-index: 200;
+  background: rgba(255,45,45,0.12);
+}
+.scroll-prog .fill {
+  height: 100%; width: 0%;
+  background: var(--red);
+  box-shadow: 0 0 8px var(--red);
+  transition: width 0.05s linear;
+}
+
+.status-bar {
+  position: sticky; top: 0; z-index: 50;
+  background: var(--ink);
+  border-bottom: 1px solid var(--red-deep);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--bone);
+  padding: 8px 24px;
+  display: flex; align-items: center; gap: 24px;
+  text-transform: uppercase;
+}
+.status-bar .dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--red);
+  animation: pulse 1.5s infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(255,45,45, 0.7); }
+  50% { opacity: 0.4; box-shadow: 0 0 0 8px rgba(255,45,45, 0); }
+}
+.status-bar .spacer { flex: 1; }
+.status-bar .item { color: var(--concrete); display: flex; gap: 6px; }
+.status-bar .item span { color: var(--bone); }
+.status-bar .savings { color: var(--amber); }
+.status-bar .savings span { color: var(--red); font-weight: 700; }
+
+nav.top {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 24px 32px;
+  border-bottom: 1px dashed rgba(242,235,224,0.15);
+  position: relative; z-index: 10;
+  background: var(--bg);
+}
+.logo {
+  font-family: 'Big Shoulders Stencil Display', sans-serif;
+  font-weight: 900; font-size: 32px;
+  letter-spacing: 0.04em;
+  color: var(--bone);
+}
+.logo b { color: var(--red); }
+nav .links {
+  display: flex; gap: 32px;
+  font-family: 'JetBrains Mono', monospace; font-size: 12px;
+  text-transform: uppercase; letter-spacing: 0.15em;
+}
+nav .links a { color: var(--bone); text-decoration: none; opacity: 0.55; transition: all 0.2s; position: relative; }
+nav .links a:hover, nav .links a.active { opacity: 1; color: var(--red); }
+nav .links a.active::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: -8px;
+  height: 1px; background: var(--red);
+}
+nav .cta {
+  background: var(--red); color: var(--bone);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px; padding: 10px 20px;
+  text-decoration: none; font-weight: 700;
+  letter-spacing: 0.15em;
+  border: 1px solid var(--red);
+  text-transform: uppercase;
+  transition: all 0.15s;
+}
+nav .cta:hover { background: var(--bone); color: var(--red); }
+
+.hero {
+  padding: 80px 32px 100px;
+  position: relative;
+  min-height: 90vh;
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 64px;
+  align-items: center;
+  z-index: 1;
+}
+#hero-canvas { position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 0; opacity: 0.55; }
+.hero > * { position: relative; z-index: 1; }
+.hero .meta {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; text-transform: uppercase; letter-spacing: 0.2em;
+  color: var(--amber);
+  margin-bottom: 40px;
+  display: flex; align-items: center; gap: 12px;
+}
+.hero .meta::before { content: '◤'; color: var(--red); }
+.hero h1 {
+  font-family: 'Big Shoulders Stencil Display', sans-serif;
+  font-weight: 900;
+  line-height: 0.85;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+.hero h1 .l1, .hero h1 .l2, .hero h1 .l3 {
+  display: block;
+  font-size: clamp(56px, 9.5vw, 156px);
+}
+.hero h1 .l1 { color: var(--bone); animation: slidein 0.8s 0.1s both cubic-bezier(.2,.9,.2,1); }
+.hero h1 .l2 {
+  color: var(--red);
+  margin-left: clamp(16px, 8vw, 110px);
+  animation: slidein 0.8s 0.3s both cubic-bezier(.2,.9,.2,1);
+  text-shadow: 0 0 40px var(--red-glow);
+}
+.hero h1 .l3 {
+  color: var(--bone);
+  -webkit-text-stroke: 1.5px var(--red);
+  -webkit-text-fill-color: transparent;
+  animation: slidein 0.8s 0.5s both cubic-bezier(.2,.9,.2,1);
+}
+@keyframes slidein {
+  from { opacity: 0; transform: translateY(40px) skewY(2deg); }
+  to { opacity: 1; transform: translateY(0) skewY(0); }
+}
+.hero .subhead {
+  margin-top: 48px; max-width: 540px;
+  font-size: 18px; line-height: 1.5;
+  color: var(--bone); opacity: 0.82;
+  animation: fadein 0.8s 0.7s both;
+}
+.hero .actions {
+  margin-top: 32px; display: flex; gap: 16px;
+  animation: fadein 0.8s 0.9s both;
+}
+@keyframes fadein {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.btn-primary {
+  display: inline-block; background: var(--red); color: var(--bone);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.15em;
+  padding: 16px 28px; text-decoration: none;
+  border: 1px solid var(--red);
+  position: relative; transition: all 0.15s; cursor: pointer;
+}
+.btn-primary:hover { background: var(--bone); color: var(--red); transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--ink); }
+.btn-secondary {
+  display: inline-block; background: transparent; color: var(--bone);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.15em;
+  padding: 16px 28px; text-decoration: none;
+  border: 1px solid rgba(242,235,224,0.3);
+  transition: all 0.15s; cursor: pointer;
+}
+.btn-secondary:hover { border-color: var(--bone); }
+
+.terminal {
+  border: 1px solid var(--red-deep);
+  background: rgba(10,6,6,0.85);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  position: relative;
+  height: 480px;
+  display: flex; flex-direction: column;
+  box-shadow: 8px 8px 0 -1px var(--red-deep);
+  animation: fadein 0.8s 0.9s both;
+  backdrop-filter: blur(4px);
+}
+.terminal-head {
+  background: var(--red-deep); color: var(--bone);
+  padding: 8px 16px;
+  display: flex; justify-content: space-between;
+  font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+}
+.terminal-body { padding: 16px 20px 56px; flex: 1; overflow: hidden; position: relative; }
+.terminal-body .line {
+  margin-bottom: 6px; opacity: 0;
+  animation: typeIn 0.4s forwards;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.terminal-body .line.in { color: var(--cyan); }
+.terminal-body .line.out { color: var(--amber); }
+.terminal-body .line.ok { color: var(--bone); }
+.terminal-body .line.muted { color: var(--concrete); }
+.terminal-body .line.red { color: var(--red); font-weight: 700; }
+@keyframes typeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.wave {
+  position: absolute; bottom: 12px; left: 16px; right: 16px;
+  height: 32px; display: flex; align-items: center; gap: 2px;
+  border-top: 1px dashed rgba(255,45,45,0.3); padding-top: 6px;
+}
+.wave .bar { flex: 1; background: var(--red); height: 8px; transition: height 0.15s ease-out; }
+
+.marquee-section {
+  border-top: 1px dashed rgba(242,235,224,0.15);
+  border-bottom: 1px dashed rgba(242,235,224,0.15);
+  padding: 28px 0 32px;
+  background: var(--bg-2);
+  overflow: hidden;
+}
+.marquee-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; text-transform: uppercase; letter-spacing: 0.3em;
+  color: var(--amber);
+  text-align: center; margin-bottom: 22px;
+}
+.marquee {
+  display: flex; animation: scroll 38s linear infinite;
+  width: max-content;
+}
+.marquee .logo-cell {
+  font-family: 'Big Shoulders Stencil Display', sans-serif;
+  font-weight: 700; font-size: 28px;
+  color: var(--bone); opacity: 0.55;
+  padding: 0 48px;
+  border-right: 1px solid rgba(242,235,224,0.1);
+  white-space: nowrap; letter-spacing: 0.05em;
+  display: flex; align-items: center; gap: 12px;
+  transition: all 0.2s; cursor: pointer;
+}
+.marquee .logo-cell::before { content: '◆'; color: var(--red); font-size: 10px; opacity: 0.6; }
+.marquee .logo-cell:hover { opacity: 1; color: var(--red); }
+@keyframes scroll { to { transform: translateX(-50%); } }
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid var(--red-deep);
+  border-bottom: 1px solid var(--red-deep);
+}
+.metric { padding: 64px 48px; border-right: 1px solid var(--red-deep); position: relative; overflow: hidden; }
+.metric:last-child { border-right: none; }
+.metric .crate {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; text-transform: uppercase; letter-spacing: 0.3em;
+  color: var(--amber); margin-bottom: 16px;
+}
+.metric .num {
+  font-family: 'Big Shoulders Stencil Display', sans-serif;
+  font-weight: 900;
+  font-size: clamp(72px, 7.5vw, 132px);
+  line-height: 1; color: var(--red); letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.metric .label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; text-transform: uppercase; letter-spacing: 0.2em;
+  color: var(--bone); margin-top: 16px; opacity: 0.85;
+}
+.metric .sub { margin-top: 8px; font-size: 14px; line-height: 1.4; max-width: 280px; color: var(--concrete); }
+
+.section-head {
+  display: flex; justify-content: space-between; align-items: end;
+  gap: 64px; margin-bottom: 64px;
+  border-bottom: 1px dashed rgba(242,235,224,0.15);
+  padding-bottom: 24px;
+}
+.section-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; color: var(--amber);
+  letter-spacing: 0.3em; text-transform: uppercase;
+  margin-bottom: 16px;
+}
+.section-head h2 {
+  font-family: 'Big Shoulders Stencil Display', sans-serif;
+  font-weight: 900;
+  font-size: clamp(44px, 5.6vw, 84px);
+  line-height: 0.9; text-transform: uppercase; letter-spacing: -0.01em;
+}
+.section-head h2 em { font-style: normal; color: var(--red); }
+.section-head .meta-right {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; text-transform: uppercase; letter-spacing: 0.2em;
+  color: var(--concrete); text-align: right;
+  max-width: 320px; line-height: 1.6; flex-shrink: 0;
+}
+
+section.roi {
+  padding: 120px 32px;
+  background: var(--bg-2);
+  border-top: 1px solid var(--red-deep);
+  border-bottom: 1px solid var(--red-deep);
+  position: relative; overflow: hidden;
+}
+section.roi::before {
+  content: ''; position: absolute; inset: 0;
+  background-image:
+    linear-gradient(90deg, rgba(255,45,45,0.08) 1px, transparent 1px),
+    linear-gradient(0deg, rgba(255,45,45,0.08) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  mask: radial-gradient(ellipse at center, black 30%, transparent 80%);
+  -webkit-mask: radial-gradient(ellipse at center, black 30%, transparent 80%);
+}
+.roi-grid {
+  position: relative;
+  display: grid; grid-template-columns: 1fr 1.2fr;
+  gap: 72px; align-items: center;
+  max-width: 1500px; margin: 0 auto;
+}
+.roi-controls {
+  border: 1px solid var(--red-deep);
+  background: rgba(10,6,6,0.7);
+  padding: 40px;
+  font-family: 'JetBrains Mono', monospace;
+  backdrop-filter: blur(4px);
+}
+.roi-control { margin-bottom: 32px; }
+.roi-control:last-child { margin-bottom: 0; }
+.roi-control .row { display: flex; justify-content: space-between; align-items: end; margin-bottom: 12px; }
+.roi-control .label {
+  font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--amber);
+}
+.roi-control .val {
+  font-family: 'Big Shoulders Stencil Display', sans-serif;
+  font-weight: 900; font-size: 36px;
+  color: var(--bone); line-height: 1;
+  letter-spacing: -0.02em; font-variant-numeric: tabular-nums;
+}
+.roi-control input[type=range] {
+  -webkit-appearance: none; width: 100%; height: 4px;
+  background: rgba(255,45,45,0.2); outline: none; cursor: pointer;
+}
+.roi-control input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px; height: 24px;
+  background: var(--red); border: 2px solid var(--bone);
+  cursor: grab; box-shadow: 0 0 12px var(--red-glow);
+}
+.roi-control input[type=range]::-moz-range-thumb {
+  width: 18px; height: 24px;
+  background: var(--red); border: 2px solid var(--bone); cursor: grab;
+}
+.roi-control .ticks {
+  display: flex; justify-content: space-between;
+  font-size: 10px; letter-spacing: 0.15em; color: var(--concrete);
+  margin-top: 8px;
+}
+.roi-result { text-align: left; }
+.roi-result .lede {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; text-transform: uppercase; letter-spacing: 0.25em;
+  color: var(--amber); margin-bottom: 16px;
+}
+.roi-result .big {
+  font-family: 'Big Shoulders Stencil Display', sans-serif;
+  font-weight: 900;
+  font-size: clamp(80px, 11vw, 200px);
+  line-height: 0.85; color: var(--red);
+  letter-spacing: -0.03em;
+  text-shadow: 0 0 60px var(--red-glow);
+  font-variant-numeric: tabular-nums;
+}
+.roi-result .big small {
+  display: block; font-size: 0.3em; color: var(--bone);
+  letter-spacing: 0.05em; margin-top: -10px;
+}
+.roi-result .breakdown {
+  margin-top: 32px;
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  border-top: 1px dashed rgba(242,235,224,0.15);
+  padding-top: 24px;
+}
+.roi-result .breakdown div {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase;
+  color: var(--concrete);
+}
+.roi-result .breakdown div span {
+  display: block;
+  font-family: 'Big Shoulders Stencil Display', sans-serif;
+  font-size: 36px; color: var(--bone);
+  letter-spacing: -0.02em; line-height: 1; margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+section.roles { padding: 120px 32px; max-width: 1600px; margin: 0 auto; }
+.roles-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr);
+  gap: 1px;
+  background: var(--red-deep);
+  border: 1px solid var(--red-deep);
+}
+.role {
+  background: var(--bg);
+  padding: 48px;
+  position: relative; cursor: pointer;
+  transition: background 0.3s;
+  min-height: 360px;
+  display: flex; flex-direction: column;
+}
+.role:hover { background: var(--bg-2); }
+.role .crate {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase;
+  color: var(--amber); margin-bottom: 12px;
+}
+.role h3 {
+  font-family: 'Big Shoulders Stencil Display', sans-serif;
+  font-weight: 700;
+  font-size: clamp(40px, 4vw, 60px);
+  line-height: 0.95;
+  text-transform: uppercase;
+  margin-bottom: 24px;
+  color: var(--bone); letter-spacing: -0.005em;
+  transition: color 0.3s;
+}
+.role:hover h3 { color: var(--red); }
+.role p { font-size: 16px; line-height: 1.5; color: var(--concrete); flex: 1; }
+.role .bullets {
+  margin-top: 24px; list-style: none;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; color: var(--bone); letter-spacing: 0.05em;
+}
+.role .bullets li {
+  padding-left: 20px; position: relative; margin-bottom: 8px;
+  text-transform: uppercase;
+}
+.role .bullets li::before { content: '▸'; position: absolute; left: 0; color: var(--red); }
+
+section.vin {
+  padding: 120px 32px;
+  background: var(--bg-2);
+  border-top: 1px solid var(--red-deep);
+  border-bottom: 1px solid var(--red-deep);
+  position: relative;
+}
+.vin-grid {
+  display: grid; grid-template-columns: 1fr 1.3fr;
+  gap: 72px; align-items: center;
+  max-width: 1500px; margin: 0 auto;
+}
+.vin-left h3 {
+  font-family: 'Big Shoulders Stencil Display', sans-serif;
+  font-weight: 900;
+  font-size: clamp(48px, 6vw, 92px);
+  line-height: 0.88;
+  text-transform: uppercase; margin-bottom: 24px;
+}
+.vin-left h3 em { font-style: normal; color: var(--red); }
+.vin-left p { font-size: 17px; line-height: 1.5; color: var(--bone); opacity: 0.78; max-width: 460px; margin-bottom: 32px; }
+.vin-input-wrap { display: flex; gap: 0; border: 1px solid var(--red-deep); background: var(--ink); }
+.vin-input-wrap input {
+  background: transparent; border: none; color: var(--bone);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 16px; padding: 18px 20px; flex: 1;
+  letter-spacing: 0.1em; outline: none; text-transform: uppercase;
+}
+.vin-input-wrap input::placeholder { color: var(--concrete); }
+.vin-input-wrap button {
+  background: var(--red); color: var(--bone); border: none;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase;
+  font-weight: 700; padding: 18px 24px;
+  cursor: pointer; transition: background 0.15s;
+}
+.vin-input-wrap button:hover { background: var(--bone); color: var(--red); }
+.vin-presets { display: flex; gap: 12px; margin-top: 16px; flex-wrap: wrap; font-family: 'JetBrains Mono', monospace; }
+.vin-presets span {
+  font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--concrete); align-self: center; margin-right: 4px;
+}
+.vin-presets button {
+  background: transparent; border: 1px solid rgba(255,45,45,0.4);
+  color: var(--bone);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; padding: 6px 12px;
+  cursor: pointer; letter-spacing: 0.05em;
+  transition: all 0.2s;
+}
+.vin-presets button:hover { border-color: var(--red); background: rgba(255,45,45,0.15); }
+
+.vin-readout {
+  border: 1px solid var(--red-deep);
+  background: rgba(10,6,6,0.85);
+  position: relative; min-height: 460px;
+  font-family: 'JetBrains Mono', monospace;
+  box-shadow: 8px 8px 0 -1px var(--red-deep);
+}
+.vin-readout-head {
+  background: var(--red-deep); color: var(--bone);
+  padding: 8px 16px;
+  display: flex; justify-content: space-between;
+  font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+}
+.vin-canvas-wrap {
+  height: 280px; position: relative;
+  border-bottom: 1px dashed rgba(255,45,45,0.3);
+}
+#vin-canvas { width: 100%; height: 100%; display: block; }
+.vin-canvas-wrap .label {
+  position: absolute; top: 12px; left: 16px;
+  font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--amber);
+}
+.vin-canvas-wrap .label .dot {
+  display: inline-block; width: 6px; height: 6px;
+  background: var(--red); border-radius: 50%;
+  margin-right: 6px; animation: pulse 1.5s infinite;
+}
+.vin-data {
+  padding: 20px;
+  font-size: 12px;
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 8px 24px;
+}
+.vin-data .field { color: var(--concrete); letter-spacing: 0.1em; text-transform: uppercase; font-size: 10px; }
+.vin-data .val { color: var(--bone); font-weight: 700; margin-bottom: 8px; }
+.vin-data .val.red { color: var(--red); }
+.vin-data .val.cy { color: var(--cyan); }
+
+section.how { padding: 120px 32px; position: relative; }
+.how-stage { position: relative; height: 220vh; }
+.how-pin {
+  position: sticky; top: 80px;
+  height: calc(100vh - 80px);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 64px; align-items: center;
+  padding-top: 40px;
+}
+.how-left { position: relative; }
+.how-left .ts-big {
+  font-family: 'Big Shoulders Stencil Display', sans-serif;
+  font-weight: 900;
+  font-size: clamp(96px, 16vw, 256px);
+  line-height: 0.85; letter-spacing: -0.04em;
+  color: var(--red);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 80px var(--red-glow);
+}
+.how-left .stage-name {
+  font-family: 'Big Shoulders Stencil Display', sans-serif;
+  font-weight: 700;
+  font-size: clamp(40px, 4.5vw, 72px);
+  text-transform: uppercase;
+  color: var(--bone);
+  margin-top: -12px; letter-spacing: -0.01em;
+}
+.how-left .stage-desc {
+  font-size: 18px; line-height: 1.45;
+  color: var(--bone); opacity: 0.78;
+  max-width: 500px; margin-top: 24px;
+}
+.how-left .stage-stat {
+  margin-top: 32px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--cyan);
+  border-top: 1px dashed rgba(122,255,224,0.3);
+  padding-top: 16px; max-width: 320px;
+}
+.how-progress { display: flex; gap: 16px; margin-top: 40px; }
+.how-progress .seg { flex: 1; height: 6px; background: rgba(255,45,45,0.18); position: relative; overflow: hidden; }
+.how-progress .seg.active::after {
+  content: ''; position: absolute; left: 0; top: 0;
+  width: var(--p, 0%); height: 100%;
+  background: var(--red); box-shadow: 0 0 8px var(--red);
+}
+.how-progress .seg.done::after {
+  content: ''; position: absolute; inset: 0; background: var(--red);
+}
+.how-right {
+  border: 1px solid var(--red-deep);
+  background: rgba(10,6,6,0.85);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px; position: relative;
+  height: 520px;
+  display: flex; flex-direction: column;
+  box-shadow: 12px 12px 0 -1px var(--red-deep);
+}
+.how-right-head {
+  background: var(--red-deep); padding: 8px 16px;
+  display: flex; justify-content: space-between;
+  font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+}
+.how-right-body { padding: 16px 20px 56px; flex: 1; overflow: hidden; position: relative; }
+.how-right-body .line {
+  margin-bottom: 6px; opacity: 0;
+  transition: opacity 0.3s;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.how-right-body .line.shown { opacity: 1; }
+.how-right-body .line.in { color: var(--cyan); }
+.how-right-body .line.out { color: var(--amber); }
+.how-right-body .line.ok { color: var(--bone); }
+.how-right-body .line.muted { color: var(--concrete); }
+.how-right-body .line.red { color: var(--red); font-weight: 700; }
+.how-right .wave {
+  position: absolute; bottom: 12px; left: 16px; right: 16px;
+  height: 32px; display: flex; align-items: center; gap: 2px;
+  border-top: 1px dashed rgba(255,45,45,0.3); padding-top: 6px;
+}
+.how-right .wave .bar { flex: 1; background: var(--red); height: 8px; transition: height 0.15s ease-out; }
+
+section.compare {
+  padding: 120px 32px;
+  background: var(--bg-2);
+  border-top: 1px solid var(--red-deep);
+  border-bottom: 1px solid var(--red-deep);
+}
+.compare-wrap { max-width: 1500px; margin: 0 auto; }
+.compare-frame {
+  position: relative;
+  border: 1px solid var(--red-deep);
+  background: var(--bg);
+  height: 540px;
+  user-select: none; overflow: hidden;
+  cursor: ew-resize; margin-top: 24px;
+}
+.compare-side {
+  position: absolute; inset: 0;
+  padding: 48px;
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+.compare-after { clip-path: inset(0 0 0 var(--split, 50%)); }
+.compare-before { clip-path: inset(0 calc(100% - var(--split, 50%)) 0 0); }
+.compare-side .badge {
+  display: inline-block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase;
+  padding: 6px 12px; width: fit-content;
+}
+.compare-before .badge { background: var(--concrete); color: var(--bg); }
+.compare-after .badge { background: var(--red); color: var(--bone); }
+.compare-side h4 {
+  font-family: 'Big Shoulders Stencil Display', sans-serif;
+  font-weight: 900;
+  font-size: clamp(36px, 4.4vw, 72px);
+  line-height: 0.9; text-transform: uppercase;
+  margin-top: 16px; letter-spacing: -0.01em;
+}
+.compare-before h4 { color: var(--concrete); }
+.compare-after h4 { color: var(--bone); }
+.compare-after h4 em { font-style: normal; color: var(--red); }
+.compare-side .stats {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px; letter-spacing: 0.05em;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.compare-side .stats .row {
+  display: flex; justify-content: space-between;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed rgba(242,235,224,0.15);
+}
+.compare-before .stats { color: var(--concrete); }
+.compare-after .stats { color: var(--bone); }
+.compare-after .stats .row span:last-child { color: var(--red); font-weight: 700; }
+.compare-handle {
+  position: absolute; top: 0; bottom: 0;
+  width: 2px; left: var(--split, 50%); transform: translateX(-50%);
+  background: var(--red); z-index: 3;
+  pointer-events: none; box-shadow: 0 0 16px var(--red);
+}
+.compare-handle::before {
+  content: '◀ ▶';
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  background: var(--red); color: var(--bone);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px; padding: 8px 12px;
+  letter-spacing: 0.4em; white-space: nowrap;
+}
+.compare-hint {
+  text-align: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase;
+  color: var(--amber); margin-top: 16px;
+}
+
+section.testimonial {
+  padding: 120px 32px;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 80px; align-items: center;
+  max-width: 1500px; margin: 0 auto;
+}
+.quote {
+  font-family: 'Big Shoulders Stencil Display', sans-serif;
+  font-weight: 700;
+  font-size: clamp(34px, 3.8vw, 60px);
+  line-height: 1.05; letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+.quote .mark { color: var(--red); font-weight: 900; }
+.quote em { font-style: normal; color: var(--red); }
+.quote-meta {
+  margin-top: 40px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--concrete); line-height: 1.8;
+}
+.quote-meta .name { color: var(--bone); font-weight: 700; }
+.receipt {
+  background: var(--bone); color: var(--ink);
+  padding: 32px 28px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px; line-height: 1.7;
+  position: relative;
+  box-shadow: 0 0 0 1px var(--red-deep), -10px 10px 0 -1px var(--red-deep);
+  transform: rotate(-1.2deg);
+}
+.receipt h4 {
+  font-size: 13px; letter-spacing: 0.2em; text-align: center;
+  margin-bottom: 14px; padding-bottom: 10px;
+  border-bottom: 1px dashed var(--ink); font-weight: 700;
+}
+.receipt .row { display: flex; justify-content: space-between; }
+.receipt .row span:last-child { font-weight: 700; }
+.receipt .total {
+  border-top: 1px dashed var(--ink); margin-top: 10px; padding-top: 10px;
+  font-weight: 900; font-size: 14px; letter-spacing: 0.05em;
+}
+.receipt .footer-line { margin-top: 14px; opacity: 0.55; text-align: center; letter-spacing: 0.2em; font-size: 10px; }
+
+section.faq { padding: 120px 32px; max-width: 1100px; margin: 0 auto; }
+.faq-head { margin-bottom: 56px; }
+.faq-list { border-top: 1px solid var(--red-deep); }
+.faq-item { border-bottom: 1px solid var(--red-deep); cursor: pointer; }
+.faq-item summary {
+  list-style: none;
+  padding: 28px 0;
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 24px;
+  font-family: 'Big Shoulders Stencil Display', sans-serif;
+  font-weight: 700;
+  font-size: clamp(20px, 2.2vw, 32px);
+  text-transform: uppercase; color: var(--bone);
+  letter-spacing: -0.005em; transition: color 0.2s;
+}
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary:hover { color: var(--red); }
+.faq-item summary .toggle {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 24px; color: var(--red);
+  transition: transform 0.3s;
+}
+.faq-item[open] summary .toggle { transform: rotate(45deg); }
+.faq-item .answer {
+  padding-bottom: 28px;
+  font-size: 17px; line-height: 1.55;
+  color: var(--concrete); max-width: 80ch;
+}
+.faq-item .answer code {
+  font-family: 'JetBrains Mono', monospace;
+  background: rgba(255,45,45,0.1);
+  border: 1px solid rgba(255,45,45,0.2);
+  padding: 1px 6px; font-size: 0.85em; color: var(--bone);
+}
+
+section.cta {
+  background: var(--red); color: var(--bone);
+  padding: 100px 32px;
+  position: relative; overflow: hidden;
+}
+section.cta::before {
+  content: ''; position: absolute; inset: 0;
+  background: repeating-linear-gradient(45deg, transparent 0, transparent 20px, rgba(0,0,0,0.06) 20px, rgba(0,0,0,0.06) 40px);
+  pointer-events: none;
+}
+.cta-grid {
+  display: grid; grid-template-columns: 1.6fr 1fr;
+  gap: 64px; align-items: end;
+  position: relative; max-width: 1500px; margin: 0 auto;
+}
+.cta h2 {
+  font-family: 'Big Shoulders Stencil Display', sans-serif;
+  font-weight: 900;
+  font-size: clamp(72px, 11vw, 200px);
+  line-height: 0.85; text-transform: uppercase;
+  letter-spacing: -0.02em; color: var(--bone);
+}
+.cta h2 em { font-style: normal; -webkit-text-stroke: 2.5px var(--bone); -webkit-text-fill-color: transparent; }
+.cta-side .lede {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase;
+  margin-bottom: 16px; opacity: 0.85;
+}
+.cta-side p { font-size: 16px; line-height: 1.5; margin-bottom: 24px; }
+.cta-side .btn-primary { background: var(--ink); border-color: var(--ink); }
+.cta-side .btn-primary:hover { background: var(--bone); color: var(--red); border-color: var(--bone); box-shadow: 4px 4px 0 var(--ink); }
+
+.sticky-cta {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: var(--ink);
+  border-top: 1px solid var(--red);
+  padding: 14px 24px;
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 24px; z-index: 80;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  transform: translateY(100%);
+  transition: transform 0.4s cubic-bezier(.2,.9,.2,1);
+}
+.sticky-cta.show { transform: translateY(0); }
+.sticky-cta .left {
+  display: flex; align-items: center; gap: 16px;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--bone);
+}
+.sticky-cta .left .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red); animation: pulse 1.5s infinite; }
+.sticky-cta .left strong { color: var(--red); font-weight: 700; }
+.sticky-cta .right { display: flex; gap: 12px; }
+.sticky-cta .right a {
+  background: var(--red); color: var(--bone);
+  padding: 10px 20px; text-decoration: none;
+  font-weight: 700; letter-spacing: 0.15em;
+  border: 1px solid var(--red);
+  text-transform: uppercase; font-size: 11px;
+  transition: all 0.15s;
+}
+.sticky-cta .right a:hover { background: var(--bone); color: var(--red); }
+.sticky-cta .right .close {
+  background: transparent; color: var(--concrete);
+  border: 1px solid var(--concrete); cursor: pointer;
+}
+.sticky-cta .right .close:hover { color: var(--bone); border-color: var(--bone); }
+
+footer {
+  background: var(--ink); color: var(--concrete);
+  padding: 56px 32px 24px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase;
+}
+footer .row {
+  display: flex; justify-content: space-between; align-items: end;
+  padding-bottom: 36px;
+  border-bottom: 1px dashed rgba(242,235,224,0.1);
+  margin-bottom: 20px; gap: 32px;
+}
+footer .big {
+  font-family: 'Big Shoulders Stencil Display', sans-serif;
+  font-size: clamp(48px, 6vw, 88px); line-height: 1;
+  color: var(--bone); letter-spacing: 0.02em;
+}
+footer .links { display: flex; gap: 32px; flex-wrap: wrap; }
+footer .links a { color: var(--concrete); text-decoration: none; transition: color 0.2s; }
+footer .links a:hover { color: var(--bone); }
+footer .legal { display: flex; justify-content: space-between; opacity: 0.55; font-size: 10px; flex-wrap: wrap; gap: 16px; }
+
+@media (max-width: 1100px) {
+  .hero { grid-template-columns: 1fr; }
+  .hero .terminal { height: 380px; }
+  .metrics { grid-template-columns: 1fr; }
+  .metric { border-right: none; border-bottom: 1px solid var(--red-deep); padding: 40px 32px; }
+  .metric:last-child { border-bottom: none; }
+  .roi-grid { grid-template-columns: 1fr; gap: 48px; }
+  .vin-grid { grid-template-columns: 1fr; gap: 48px; }
+  .roles-grid { grid-template-columns: 1fr; }
+  .how-pin { grid-template-columns: 1fr; gap: 32px; padding-top: 24px; position: static; height: auto; }
+  .how-stage { height: auto; }
+  .how-right { height: 380px; }
+  section.testimonial { grid-template-columns: 1fr; gap: 56px; padding: 80px 32px; }
+  .cta-grid { grid-template-columns: 1fr; }
+  .section-head { flex-direction: column; align-items: start; gap: 16px; }
+  .section-head .meta-right { text-align: left; max-width: 100%; }
+  .compare-frame { height: 600px; }
+  .compare-side { padding: 24px; }
+  .status-bar { font-size: 10px; gap: 12px; flex-wrap: wrap; padding: 8px 16px; }
+  nav.top { padding: 16px 20px; }
+  nav .links { display: none; }
+  .hero { padding: 56px 24px 80px; }
+  section.roi, section.vin, section.how, section.compare, section.cta, section.faq { padding: 80px 24px; }
+  .sticky-cta { flex-direction: column; gap: 12px; align-items: stretch; padding: 12px 16px; }
+  .sticky-cta .left { justify-content: center; flex-wrap: wrap; }
+  .sticky-cta .right { justify-content: stretch; }
+  .sticky-cta .right a { flex: 1; text-align: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.001s !important; animation-iteration-count: 1 !important; transition-duration: 0.001s !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="scroll-prog"><div class="fill" id="scroll-fill"></div></div>
+
+<div class="status-bar">
+  <span class="dot"></span>
+  <span>● LIVE</span>
+  <span class="item">UTC <span id="clk">--:--:--</span></span>
+  <span class="item">CALLS HANDLED <span id="callcnt">12,847</span></span>
+  <span class="item savings">RECOVERED WHILE READING <span id="savings">+$0</span></span>
+  <span class="spacer"></span>
+  <span class="item">SYS <span style="color:var(--cyan)">NOMINAL</span></span>
+</div>
+
+<nav class="top">
+  <div class="logo">LOT<b>TECH</b></div>
+  <div class="links" id="navlinks">
+    <a href="#product">Product</a>
+    <a href="#roi">ROI</a>
+    <a href="#roles">Roles</a>
+    <a href="#vin">Decoder</a>
+    <a href="#how">How</a>
+    <a href="#proof">Proof</a>
+    <a href="#faq">FAQ</a>
+  </div>
+  <a href="#demo" class="cta">Book Demo →</a>
+</nav>
+
+<section class="hero" id="product">
+  <canvas id="hero-canvas"></canvas>
+  <div>
+    <div class="meta">VOICE AI · SERVICE & PARTS · DISPATCH-GRADE</div>
+    <h1>
+      <span class="l1">Never miss</span>
+      <span class="l2">a damn call.</span>
+      <span class="l3">Ever again.</span>
+    </h1>
+    <p class="subhead">LotTech answers every inbound call to your service & parts desk — decodes VINs, books appointments, orders parts, and routes the rest. No menus. No hold music. No revenue walking out the door.</p>
+    <div class="actions">
+      <a class="btn-primary" href="#demo">Book a Demo →</a>
+      <a class="btn-secondary" href="#how">See it run</a>
+    </div>
+  </div>
+  <div class="terminal" id="term">
+    <div class="terminal-head">
+      <span>● CALL_LIVE_001</span>
+      <span>VOICE-AI v4.32 · DISPATCH</span>
+    </div>
+    <div class="terminal-body" id="termbody"></div>
+    <div class="wave" id="wave"></div>
+  </div>
+</section>
+
+<section class="marquee-section">
+  <div class="marquee-label">— TRUSTED BY DEALERSHIPS COAST TO COAST —</div>
+  <div class="marquee" id="marquee">
+    <span class="logo-cell">COLONIAL VW</span>
+    <span class="logo-cell">KIA SAFFORD</span>
+    <span class="logo-cell">JIM ELLIS</span>
+    <span class="logo-cell">LARRY H. MILLER</span>
+    <span class="logo-cell">PALMEN GROUP</span>
+    <span class="logo-cell">FERMAN MOTOR</span>
+    <span class="logo-cell">CRESTLINE FORD</span>
+    <span class="logo-cell">RIVERTON CHEVY</span>
+    <span class="logo-cell">BAYSIDE TOYOTA</span>
+    <span class="logo-cell">COLONIAL VW</span>
+    <span class="logo-cell">KIA SAFFORD</span>
+    <span class="logo-cell">JIM ELLIS</span>
+    <span class="logo-cell">LARRY H. MILLER</span>
+    <span class="logo-cell">PALMEN GROUP</span>
+    <span class="logo-cell">FERMAN MOTOR</span>
+    <span class="logo-cell">CRESTLINE FORD</span>
+    <span class="logo-cell">RIVERTON CHEVY</span>
+    <span class="logo-cell">BAYSIDE TOYOTA</span>
+  </div>
+</section>
+
+<section class="metrics">
+  <div class="metric">
+    <div class="crate">METRIC 01</div>
+    <div class="num" data-target="40000" data-prefix="+$">+$0</div>
+    <div class="label">ROs / month / store</div>
+    <div class="sub">Average incremental repair-order revenue captured by LotTech across pilot stores.</div>
+  </div>
+  <div class="metric">
+    <div class="crate">METRIC 02</div>
+    <div class="num">3:32</div>
+    <div class="label">Avg time saved per call</div>
+    <div class="sub">No transferring. No "let me grab the parts guy." No callbacks. Caller gets answer.</div>
+  </div>
+  <div class="metric">
+    <div class="crate">METRIC 03</div>
+    <div class="num" data-target="98" data-suffix="%">0%</div>
+    <div class="label">First-call resolution</div>
+    <div class="sub">VIN decoded, appointment booked, part identified — all on the first ring.</div>
+  </div>
+</section>
+
+<section class="roi" id="roi">
+  <div style="max-width: 1500px; margin: 0 auto 64px;">
+    <div class="section-head">
+      <div>
+        <div class="section-num">SECTION 02 · ROI CALCULATOR</div>
+        <h2>Run the numbers<br>on your <em>own desk.</em></h2>
+      </div>
+      <div class="meta-right">DRAG THE SLIDERS. WATCH THE NUMBER MOVE. BASED ON 90-DAY PILOT DATA ACROSS 78 ROOFTOPS.</div>
+    </div>
+  </div>
+  <div class="roi-grid">
+    <div class="roi-controls">
+      <div class="roi-control">
+        <div class="row">
+          <span class="label">Inbound calls / day</span>
+          <span class="val" id="roi-calls-val">85</span>
+        </div>
+        <input type="range" id="roi-calls" min="20" max="200" value="85" step="5">
+        <div class="ticks"><span>20</span><span>110</span><span>200</span></div>
+      </div>
+      <div class="roi-control">
+        <div class="row">
+          <span class="label">Avg parts-or-RO ticket</span>
+          <span class="val" id="roi-ticket-val">$245</span>
+        </div>
+        <input type="range" id="roi-ticket" min="80" max="800" value="245" step="5">
+        <div class="ticks"><span>$80</span><span>$440</span><span>$800</span></div>
+      </div>
+      <div class="roi-control">
+        <div class="row">
+          <span class="label">% calls you currently miss</span>
+          <span class="val" id="roi-miss-val">26%</span>
+        </div>
+        <input type="range" id="roi-miss" min="5" max="55" value="26" step="1">
+        <div class="ticks"><span>5%</span><span>30%</span><span>55%</span></div>
+      </div>
+      <div class="roi-control">
+        <div class="row">
+          <span class="label">Close rate on recovered calls</span>
+          <span class="val" id="roi-close-val">42%</span>
+        </div>
+        <input type="range" id="roi-close" min="20" max="70" value="42" step="1">
+        <div class="ticks"><span>20%</span><span>45%</span><span>70%</span></div>
+      </div>
+    </div>
+    <div class="roi-result">
+      <div class="lede">▸ ESTIMATED MONTHLY RECOVERY · YOUR STORE</div>
+      <div class="big" id="roi-monthly">+$0 <small>per month</small></div>
+      <div class="breakdown">
+        <div>Recovered calls/mo<span id="roi-rec">0</span></div>
+        <div>Closed jobs/mo<span id="roi-jobs">0</span></div>
+        <div>Annualized<span id="roi-annual">$0</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="roles" id="roles">
+  <div class="section-head">
+    <div>
+      <div class="section-num">SECTION 03 · ROLES</div>
+      <h2>Built for every<br>desk in the<br><em>back lot.</em></h2>
+    </div>
+    <div class="meta-right">FIXED-OPS DIRECTORS · GENERAL MANAGERS · PARTS MANAGERS · SERVICE ADVISORS — EACH ONE GETS THEIR OWN VIEW.</div>
+  </div>
+  <div class="roles-grid">
+    <div class="role">
+      <div class="crate">CRATE 01 · PARTS MGRS</div>
+      <h3>Parts<br>Managers</h3>
+      <p>Stop dropping calls during the lunch rush. Stop mis-keying VINs. LotTech decodes, cross-references your DMS, confirms availability — all before you lift a finger.</p>
+      <ul class="bullets">
+        <li>VIN → year/make/model in 0.4s</li>
+        <li>Live DMS inventory check</li>
+        <li>Auto-quote with markup rules</li>
+      </ul>
+    </div>
+    <div class="role">
+      <div class="crate">CRATE 02 · FIXED-OPS</div>
+      <h3>Fixed-Ops<br>Directors</h3>
+      <p>Every call logged, every dropped lead surfaced, every advisor's load tracked. The dashboard you've been asking the BDC for — without the BDC.</p>
+      <ul class="bullets">
+        <li>Real-time call analytics</li>
+        <li>Recovered-revenue scoreboard</li>
+        <li>Advisor load balancing</li>
+      </ul>
+    </div>
+    <div class="role">
+      <div class="crate">CRATE 03 · GMs</div>
+      <h3>General<br>Managers</h3>
+      <p>One number to roll up service & parts revenue capture across the whole rooftop. Tied to your CDK / Reynolds / Tekion. Tied to your bottom line.</p>
+      <ul class="bullets">
+        <li>Multi-rooftop rollup</li>
+        <li>DMS-native reporting</li>
+        <li>$/call attribution</li>
+      </ul>
+    </div>
+    <div class="role">
+      <div class="crate">CRATE 04 · ADVISORS</div>
+      <h3>Service<br>Advisors</h3>
+      <p>Your phone stops ringing for VIN questions. Your appointments arrive pre-qualified. You go back to actually advising.</p>
+      <ul class="bullets">
+        <li>Pre-qualified bookings</li>
+        <li>Customer summaries on lane</li>
+        <li>Drive-time intel</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="vin" id="vin">
+  <div style="max-width: 1500px; margin: 0 auto 64px;">
+    <div class="section-head">
+      <div>
+        <div class="section-num">SECTION 04 · LIVE DECODER</div>
+        <h2>Type a VIN.<br>Watch it <em>decode.</em></h2>
+      </div>
+      <div class="meta-right">REAL DECODER · NHTSA + DMS LOOKUP · 99.7% ACCURACY · 0.4s AVG DECODE TIME.</div>
+    </div>
+  </div>
+  <div class="vin-grid">
+    <div class="vin-left">
+      <h3>17 characters,<br>and we know <em>everything.</em></h3>
+      <p>VIN typed into the call gets decoded against NHTSA, then cross-referenced with your DMS for fitment, inventory, and prior service history. The customer hears their car spec'd back in plain English — half a second after the last digit.</p>
+      <div class="vin-input-wrap">
+        <input id="vin-input" type="text" maxlength="17" placeholder="3VW2B7AJ7HM402891" />
+        <button id="vin-go">Decode →</button>
+      </div>
+      <div class="vin-presets">
+        <span>Try:</span>
+        <button data-vin="3VW2B7AJ7HM402891">2017 VW Jetta</button>
+        <button data-vin="5TFEY5F18MX282341">2021 Toyota Tundra</button>
+        <button data-vin="1G1ZD5ST0LF073829">2020 Chevy Malibu</button>
+      </div>
+    </div>
+    <div class="vin-readout">
+      <div class="vin-readout-head">
+        <span>● VIN_DECODE · LIVE</span>
+        <span>NHTSA + DMS</span>
+      </div>
+      <div class="vin-canvas-wrap">
+        <span class="label"><span class="dot"></span>3D MODEL · <span id="vin-model-label">2017 VW JETTA</span></span>
+        <canvas id="vin-canvas"></canvas>
+      </div>
+      <div class="vin-data" id="vin-data">
+        <div class="field">Year</div><div class="val cy" id="d-year">2017</div>
+        <div class="field">Make</div><div class="val cy" id="d-make">Volkswagen</div>
+        <div class="field">Model</div><div class="val red" id="d-model">Jetta 1.4T S</div>
+        <div class="field">Trim</div><div class="val" id="d-trim">M/T · 4-Door</div>
+        <div class="field">Engine</div><div class="val" id="d-engine">1.4L Turbo · CZTA</div>
+        <div class="field">Decode time</div><div class="val cy" id="d-time">0.42s</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="how" id="how">
+  <div style="max-width: 1500px; margin: 0 auto;">
+    <div class="section-head">
+      <div>
+        <div class="section-num">SECTION 05 · DISPATCH LOG</div>
+        <h2>Scroll through<br>a real <em>14-second</em> call.</h2>
+      </div>
+      <div class="meta-right">SCROLL TO ADVANCE THE CALL. EACH STAGE WRITES TO THE TERMINAL IN REAL TIME.</div>
+    </div>
+  </div>
+  <div class="how-stage" id="howStage">
+    <div class="how-pin">
+      <div class="how-left">
+        <div class="ts-big" id="howTs">00:00.0</div>
+        <div class="stage-name" id="howName">Inbound.</div>
+        <div class="stage-desc" id="howDesc">Phone rings on the parts line. LotTech picks up before the second ring with the dealership's branded greeting.</div>
+        <div class="stage-stat" id="howStat">▸ pickup latency 220ms</div>
+        <div class="how-progress" id="howProg">
+          <div class="seg" data-i="0"></div>
+          <div class="seg" data-i="1"></div>
+          <div class="seg" data-i="2"></div>
+          <div class="seg" data-i="3"></div>
+        </div>
+      </div>
+      <div class="how-right">
+        <div class="how-right-head">
+          <span>● CALL_LIVE_002 · scroll-driven</span>
+          <span>DISPATCH · v4.32</span>
+        </div>
+        <div class="how-right-body" id="howBody"></div>
+        <div class="wave" id="howWave"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="compare">
+  <div class="compare-wrap">
+    <div class="section-head">
+      <div>
+        <div class="section-num">SECTION 06 · BEFORE / AFTER</div>
+        <h2>Drag the line.<br><em>See the gap.</em></h2>
+      </div>
+      <div class="meta-right">SAME STORE · 90 DAYS APART · COLONIAL VW DASHBOARD · PILOT Q1 2026.</div>
+    </div>
+    <div class="compare-frame" id="compareFrame">
+      <div class="compare-side compare-before">
+        <span class="badge">BEFORE · NO LOTTECH</span>
+        <h4>Voicemail.<br>Hold music.<br>Lost revenue.</h4>
+        <div class="stats">
+          <div class="row"><span>Calls answered</span><span>62%</span></div>
+          <div class="row"><span>Avg hold time</span><span>3:48</span></div>
+          <div class="row"><span>Calls to voicemail</span><span>1,107 / qtr</span></div>
+          <div class="row"><span>Recovered revenue</span><span>$0</span></div>
+          <div class="row"><span>BDC headcount</span><span>3 FTE</span></div>
+        </div>
+      </div>
+      <div class="compare-side compare-after">
+        <span class="badge">AFTER · 90-DAY PILOT</span>
+        <h4>Every call <em>answered.</em><br>Every dollar <em>kept.</em></h4>
+        <div class="stats">
+          <div class="row"><span>Calls answered</span><span>99.6%</span></div>
+          <div class="row"><span>Avg hold time</span><span>0:00</span></div>
+          <div class="row"><span>Calls to voicemail</span><span>17 / qtr</span></div>
+          <div class="row"><span>Recovered revenue</span><span>+$127,442</span></div>
+          <div class="row"><span>BDC headcount</span><span>3 → 1 FTE</span></div>
+        </div>
+      </div>
+      <div class="compare-handle"></div>
+    </div>
+    <div class="compare-hint">— DRAG THE RED LINE TO COMPARE —</div>
+  </div>
+</section>
+
+<section class="testimonial" id="proof">
+  <div>
+    <div class="quote">
+      <span class="mark">"</span>We capture revenue on calls<br>that <em>used to go to voicemail.</em><br>It's not subtle. It's on the P&amp;L.<span class="mark">"</span>
+    </div>
+    <div class="quote-meta">
+      <div><span class="name">Mark D'Antonio</span></div>
+      <div>Fixed-Ops Director · Colonial Volkswagen</div>
+    </div>
+  </div>
+  <div class="receipt">
+    <h4>— PILOT REPORT · COLONIAL VW —</h4>
+    <div class="row"><span>Pilot duration</span><span>90 days</span></div>
+    <div class="row"><span>Inbound calls handled</span><span>4,218</span></div>
+    <div class="row"><span>Calls previously missed</span><span>1,107</span></div>
+    <div class="row"><span>Appointments booked</span><span>312</span></div>
+    <div class="row"><span>Parts orders captured</span><span>891</span></div>
+    <div class="row"><span>Avg call resolution</span><span>00:00:54</span></div>
+    <div class="row total"><span>NET RECOVERED REV</span><span>$127,442</span></div>
+    <div class="footer-line">- - - - - END OF REPORT - - - - -</div>
+  </div>
+</section>
+
+<section class="faq" id="faq">
+  <div class="faq-head">
+    <div class="section-num">SECTION 07 · FAQ</div>
+    <h2 style="font-family: 'Big Shoulders Stencil Display'; font-weight: 900; font-size: clamp(48px, 6vw, 96px); line-height: 0.9; text-transform: uppercase; letter-spacing: -0.01em;">The questions <em style="font-style: normal; color: var(--red);">we get asked first.</em></h2>
+  </div>
+  <div class="faq-list">
+    <details class="faq-item" open>
+      <summary>How fast can we go live? <span class="toggle">+</span></summary>
+      <div class="answer">48 hours from contract signed. We forward your service & parts numbers, mirror your greeting, and run a 24-hour shadow mode where LotTech listens and writes proposed responses for your team to approve. Day 2, it's answering live.</div>
+    </details>
+    <details class="faq-item">
+      <summary>Does it integrate with our DMS? <span class="toggle">+</span></summary>
+      <div class="answer">Native: <code>CDK</code>, <code>Reynolds & Reynolds</code>, <code>Tekion</code>, <code>Dealertrack</code>, <code>Auto/Mate</code>. We write appointments and parts orders directly — no scraping, no exports, no CSV imports. If you're on something else, we plug in via your DMS API in roughly a week.</div>
+    </details>
+    <details class="faq-item">
+      <summary>Will customers know they're talking to AI? <span class="toggle">+</span></summary>
+      <div class="answer">Only if they ask, in which case we're upfront. Our pilot stores see a 4.92★ avg CSAT — higher than their human BDC scored. Most customers don't notice and don't care; they got their part, they got their appointment, and nobody put them on hold.</div>
+    </details>
+    <details class="faq-item">
+      <summary>What about complex calls — warranty, recalls, weird stuff? <span class="toggle">+</span></summary>
+      <div class="answer">Routed. LotTech detects edge cases (warranty disputes, recalls, anything that needs a human) and warm-transfers to your advisor with a written summary of what's been said so far. About 12% of inbound calls get routed; the rest, LotTech handles end-to-end.</div>
+    </details>
+    <details class="faq-item">
+      <summary>What does it cost? <span class="toggle">+</span></summary>
+      <div class="answer">Three tiers, all flat monthly: <code>Solo</code> ($2,800/mo single rooftop), <code>Group</code> ($2,200/mo/store · 3+), <code>Enterprise</code> (custom · 15+). Every tier includes setup, integration, and the dashboard. No per-call billing, no overage, no surprises. Pilot stores break even by week 6.</div>
+    </details>
+    <details class="faq-item">
+      <summary>Can we kill it if it's not working? <span class="toggle">+</span></summary>
+      <div class="answer">30-day exit clause from the day you sign. Forward your numbers back to your front desk, we hand over the call logs, you owe us nothing past that month. We've never had a pilot exit early — but we'd rather you have the option than feel locked in.</div>
+    </details>
+  </div>
+</section>
+
+<section class="cta" id="demo">
+  <div class="cta-grid">
+    <h2>Stop missing<br>the <em>damn</em><br>phone.</h2>
+    <div class="cta-side">
+      <div class="lede">▸ BOOK A 20-MIN DEMO</div>
+      <p>We'll plug LotTech into your service & parts numbers, let it run for 7 days, and send you the recovered-revenue report. No commitment, no integration headaches.</p>
+      <a class="btn-primary" href="#">Schedule Now →</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="row">
+    <div class="big">LOT<span style="color:var(--red)">TECH</span></div>
+    <div class="links">
+      <a href="#">Product</a>
+      <a href="#">Pricing</a>
+      <a href="#">Integrations</a>
+      <a href="#">Careers</a>
+      <a href="#">Contact</a>
+    </div>
+  </div>
+  <div class="legal">
+    <span>© 2026 LotTech Voice AI · Detroit · Palo Alto</span>
+    <span>VER 4.32.1 · BUILD f7e4c3a</span>
+  </div>
+</footer>
+
+<div class="sticky-cta" id="stickyCta">
+  <div class="left">
+    <span class="dot"></span>
+    <span>YOUR STORE COULD BE RECOVERING <strong id="sticky-rev">+$40k</strong> / MONTH</span>
+  </div>
+  <div class="right">
+    <a href="#demo">Book Demo →</a>
+    <button class="close" id="stickyClose">×</button>
+  </div>
+</div>
+
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js" } }
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+
+// ============ HERO 3D BACKGROUND ============
+{
+  const canvas = document.getElementById('hero-canvas');
+  const scene = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(50, 1, 0.1, 100);
+  cam.position.set(0, 0, 8);
+  const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  r.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  r.setClearColor(0x000000, 0);
+
+  const group = new THREE.Group();
+  scene.add(group);
+  const torus = new THREE.Mesh(
+    new THREE.TorusGeometry(2.4, 0.6, 12, 36),
+    new THREE.MeshBasicMaterial({ color: 0xC8102E, wireframe: true, transparent: true, opacity: 0.55 })
+  );
+  group.add(torus);
+  const ring = new THREE.Mesh(
+    new THREE.TorusGeometry(1.4, 0.06, 8, 48),
+    new THREE.MeshBasicMaterial({ color: 0xFF2D2D, wireframe: true, transparent: true, opacity: 0.85 })
+  );
+  group.add(ring);
+  for (let i = 0; i < 6; i++) {
+    const bar = new THREE.Mesh(
+      new THREE.BoxGeometry(4, 0.04, 0.04),
+      new THREE.MeshBasicMaterial({ color: 0xFF2D2D, transparent: true, opacity: 0.7 })
+    );
+    bar.rotation.z = (i / 6) * Math.PI * 2;
+    group.add(bar);
+  }
+  const N = 600;
+  const pos = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) {
+    const r2 = 3 + Math.random() * 5;
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.acos(2 * Math.random() - 1);
+    pos[i*3] = r2 * Math.sin(phi) * Math.cos(theta);
+    pos[i*3+1] = r2 * Math.sin(phi) * Math.sin(theta);
+    pos[i*3+2] = r2 * Math.cos(phi);
+  }
+  const pg = new THREE.BufferGeometry();
+  pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const particles = new THREE.Points(pg, new THREE.PointsMaterial({
+    color: 0xFFB000, size: 0.04, transparent: true, opacity: 0.7,
+    blending: THREE.AdditiveBlending, depthWrite: false
+  }));
+  scene.add(particles);
+  group.rotation.x = -0.4;
+  group.rotation.y = 0.4;
+
+  function resize() {
+    const wrap = canvas.parentElement;
+    const w = wrap.clientWidth, h = wrap.clientHeight;
+    cam.aspect = w / Math.max(h, 1);
+    cam.updateProjectionMatrix();
+    r.setSize(w, h, false);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  let mx = 0, my = 0, tx = 0, ty = 0;
+  window.addEventListener('mousemove', (e) => {
+    tx = (e.clientX / window.innerWidth - 0.5) * 0.4;
+    ty = (e.clientY / window.innerHeight - 0.5) * 0.4;
+  });
+  const clk = new THREE.Clock();
+  function loop() {
+    const t = clk.getElapsedTime();
+    group.rotation.z = t * 0.18;
+    ring.rotation.x = t * 0.4;
+    ring.rotation.y = t * 0.3;
+    particles.rotation.y = t * 0.04;
+    mx += (tx - mx) * 0.04; my += (ty - my) * 0.04;
+    cam.position.x = mx * 1.5; cam.position.y = -my * 1;
+    cam.lookAt(0, 0, 0);
+    r.render(scene, cam);
+    requestAnimationFrame(loop);
+  }
+  loop();
+}
+
+// ============ VIN DECODER 3D CAR ============
+{
+  const canvas = document.getElementById('vin-canvas');
+  const scene = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+  cam.position.set(5, 3.5, 7);
+  cam.lookAt(0, 0.6, 0);
+  const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  r.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  r.setClearColor(0x000000, 0);
+
+  const car = new THREE.Group();
+  scene.add(car);
+  const wfMat = new THREE.MeshBasicMaterial({ color: 0xFF2D2D, wireframe: true, transparent: true, opacity: 0.85 });
+  const wfMatBone = new THREE.MeshBasicMaterial({ color: 0xF2EBE0, wireframe: true, transparent: true, opacity: 0.65 });
+
+  const chassis = new THREE.Mesh(new THREE.BoxGeometry(4, 0.5, 1.7), wfMat);
+  chassis.position.y = 0.6; car.add(chassis);
+  const cabin = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.9, 1.5), wfMat);
+  cabin.position.set(-0.1, 1.3, 0); car.add(cabin);
+  const hood = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.4, 1.5), wfMatBone);
+  hood.position.set(1.4, 0.95, 0); car.add(hood);
+
+  const wheelGeom = new THREE.TorusGeometry(0.45, 0.18, 8, 18);
+  const wheelMat = new THREE.MeshBasicMaterial({ color: 0xFFB000, wireframe: true, transparent: true, opacity: 0.85 });
+  [[-1.4, 0.45, 0.95], [1.4, 0.45, 0.95], [-1.4, 0.45, -0.95], [1.4, 0.45, -0.95]].forEach(p => {
+    const w = new THREE.Mesh(wheelGeom, wheelMat);
+    w.position.set(...p); w.rotation.y = Math.PI / 2;
+    car.add(w);
+  });
+
+  const grid = new THREE.GridHelper(10, 14, 0xC8102E, 0x2A0B0B);
+  grid.material.transparent = true; grid.material.opacity = 0.35;
+  scene.add(grid);
+
+  const dotsGeo = new THREE.BufferGeometry();
+  const dpos = new Float32Array(40 * 3);
+  for (let i = 0; i < 40; i++) {
+    dpos[i*3] = (Math.random() - 0.5) * 6;
+    dpos[i*3+1] = Math.random() * 3;
+    dpos[i*3+2] = (Math.random() - 0.5) * 4;
+  }
+  dotsGeo.setAttribute('position', new THREE.BufferAttribute(dpos, 3));
+  const dots = new THREE.Points(dotsGeo, new THREE.PointsMaterial({
+    color: 0x7AFFE0, size: 0.06, transparent: true, opacity: 0.8,
+    blending: THREE.AdditiveBlending, depthWrite: false
+  }));
+  scene.add(dots);
+
+  function resize() {
+    const wrap = canvas.parentElement;
+    const w = wrap.clientWidth, h = wrap.clientHeight;
+    cam.aspect = w / Math.max(h, 1);
+    cam.updateProjectionMatrix();
+    r.setSize(w, h, false);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  let pulse = 0;
+  function loop() {
+    car.rotation.y += 0.005;
+    pulse += 0.03;
+    car.position.y = Math.sin(pulse) * 0.05;
+    r.render(scene, cam);
+    requestAnimationFrame(loop);
+  }
+  loop();
+
+  window.__vinPulse = (color) => {
+    wfMat.color.set(color);
+    setTimeout(() => wfMat.color.set(0xFF2D2D), 600);
+  };
+}
+</script>
+
+<script>
+function tick() {
+  const d = new Date();
+  const hh = String(d.getUTCHours()).padStart(2,'0');
+  const mm = String(d.getUTCMinutes()).padStart(2,'0');
+  const ss = String(d.getUTCSeconds()).padStart(2,'0');
+  const el = document.getElementById('clk');
+  if (el) el.textContent = hh + ':' + mm + ':' + ss;
+}
+setInterval(tick, 1000); tick();
+
+let calls = 12847;
+setInterval(() => {
+  if (Math.random() > 0.55) calls += Math.floor(Math.random() * 3) + 1;
+  const el = document.getElementById('callcnt');
+  if (el) el.textContent = calls.toLocaleString();
+}, 2200);
+
+const pageStart = Date.now();
+const savingsPerSecond = 0.46;
+function updSavings() {
+  const elapsed = (Date.now() - pageStart) / 1000;
+  const total = elapsed * savingsPerSecond;
+  const el = document.getElementById('savings');
+  if (el) el.textContent = '+$' + total.toFixed(2);
+}
+setInterval(updSavings, 200); updSavings();
+
+function onScroll() {
+  const h = document.documentElement.scrollHeight - window.innerHeight;
+  const p = Math.min(1, Math.max(0, window.scrollY / h));
+  document.getElementById('scroll-fill').style.width = (p * 100) + '%';
+}
+window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+const lines = [
+  { c: 'muted', t: '[04:32:01] system: dispatch online · region us-east-1' },
+  { c: 'muted', t: '[04:32:14] inbound · +1 (404) ███-2841 → parts-desk · colonial-vw' },
+  { c: 'in',    t: 'agent ▸ thanks for calling colonial volkswagen parts. read me your VIN.' },
+  { c: 'out',   t: 'caller ▸ 3VW2B7AJ7HM402891' },
+  { c: 'muted', t: '       └─ decoding...' },
+  { c: 'ok',    t: '       └─ 2017 VW JETTA 1.4T S · M/T · 4-DOOR · ENG: CZTA' },
+  { c: 'in',    t: 'agent ▸ got it — 2017 jetta 1.4 turbo. what part are we after?' },
+  { c: 'out',   t: 'caller ▸ front pads and rotors' },
+  { c: 'muted', t: '       └─ querying DMS · CDK · store 0411' },
+  { c: 'ok',    t: '       └─ ✓ pads in stock · 4 sets · sku 1K0698451H' },
+  { c: 'ok',    t: '       └─ ✓ rotors in stock · 6 ea · sku 1K0615301AA' },
+  { c: 'in',    t: 'agent ▸ pads $87.40, rotors $112.20 ea. install bay thu 8 AM. book it?' },
+  { c: 'out',   t: 'caller ▸ yeah, book it.' },
+  { c: 'red',   t: '       └─ ✓ APPT WRITTEN · $311.80 · advisor: m.d\'antonio' },
+  { c: 'red',   t: '       └─ ✓ SMS + EMAIL CONFIRMATION SENT' },
+  { c: 'muted', t: '[04:32:54] call closed · duration 00:00:53 · csat pending' },
+];
+const tb = document.getElementById('termbody');
+let idx = 0;
+function nextLine() {
+  if (!tb) return;
+  if (idx >= lines.length) {
+    setTimeout(() => { tb.innerHTML = ''; idx = 0; nextLine(); }, 4200);
+    return;
+  }
+  const div = document.createElement('div');
+  div.className = 'line ' + lines[idx].c;
+  div.textContent = lines[idx].t;
+  tb.appendChild(div);
+  while (tb.children.length > 14) tb.removeChild(tb.firstChild);
+  idx++;
+  setTimeout(nextLine, 460 + Math.random() * 320);
+}
+nextLine();
+
+const wave = document.getElementById('wave');
+if (wave) {
+  for (let i = 0; i < 80; i++) {
+    const b = document.createElement('div'); b.className = 'bar';
+    b.style.height = (4 + Math.random() * 24) + 'px';
+    wave.appendChild(b);
+  }
+  setInterval(() => {
+    for (const b of wave.children) b.style.height = (4 + Math.random() * 28) + 'px';
+  }, 160);
+}
+
+function countUp(el) {
+  const target = parseFloat(el.dataset.target);
+  const prefix = el.dataset.prefix || '';
+  const suffix = el.dataset.suffix || '';
+  const isCurrency = prefix.includes('$');
+  const dur = 1800;
+  const start = performance.now();
+  function step(t) {
+    const p = Math.min(1, (t - start) / dur);
+    const eased = 1 - Math.pow(1 - p, 3);
+    const val = target * eased;
+    el.textContent = prefix + (isCurrency ? Math.floor(val).toLocaleString() : Math.floor(val) + suffix);
+    if (p < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      countUp(e.target);
+      obs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.4 });
+document.querySelectorAll('.metric .num[data-target]').forEach(el => obs.observe(el));
+
+const roiCalls = document.getElementById('roi-calls');
+const roiTicket = document.getElementById('roi-ticket');
+const roiMiss = document.getElementById('roi-miss');
+const roiClose = document.getElementById('roi-close');
+const roiCallsVal = document.getElementById('roi-calls-val');
+const roiTicketVal = document.getElementById('roi-ticket-val');
+const roiMissVal = document.getElementById('roi-miss-val');
+const roiCloseVal = document.getElementById('roi-close-val');
+const roiMonthly = document.getElementById('roi-monthly');
+const roiRec = document.getElementById('roi-rec');
+const roiJobs = document.getElementById('roi-jobs');
+const roiAnnual = document.getElementById('roi-annual');
+const stickyRev = document.getElementById('sticky-rev');
+
+function fmtCurrency(n) { return '+$' + Math.round(n).toLocaleString(); }
+function recompute() {
+  const c = parseInt(roiCalls.value);
+  const t = parseInt(roiTicket.value);
+  const m = parseInt(roiMiss.value) / 100;
+  const cl = parseInt(roiClose.value) / 100;
+  roiCallsVal.textContent = c;
+  roiTicketVal.textContent = '$' + t;
+  roiMissVal.textContent = (m * 100).toFixed(0) + '%';
+  roiCloseVal.textContent = (cl * 100).toFixed(0) + '%';
+  const recoveredPerMo = Math.round(c * 30 * m);
+  const closedJobs = Math.round(recoveredPerMo * cl);
+  const monthly = closedJobs * t;
+  roiRec.textContent = recoveredPerMo.toLocaleString();
+  roiJobs.textContent = closedJobs.toLocaleString();
+  roiMonthly.innerHTML = fmtCurrency(monthly) + ' <small>per month</small>';
+  roiAnnual.textContent = '$' + Math.round(monthly * 12).toLocaleString();
+  if (stickyRev) stickyRev.textContent = fmtCurrency(monthly);
+}
+[roiCalls, roiTicket, roiMiss, roiClose].forEach(el => el.addEventListener('input', recompute));
+recompute();
+
+const vinDB = {
+  '3VW2B7AJ7HM402891': { year: '2017', make: 'Volkswagen', model: 'Jetta 1.4T S', trim: 'M/T · 4-Door', engine: '1.4L Turbo · CZTA', label: '2017 VW JETTA' },
+  '5TFEY5F18MX282341': { year: '2021', make: 'Toyota', model: 'Tundra 1794', trim: 'CrewMax · 4WD', engine: '5.7L V8 · 3UR-FE', label: '2021 TOYOTA TUNDRA' },
+  '1G1ZD5ST0LF073829': { year: '2020', make: 'Chevrolet', model: 'Malibu LT', trim: 'Premier · FWD', engine: '1.5L Turbo · LFV', label: '2020 CHEVY MALIBU' },
+};
+const dYear = document.getElementById('d-year');
+const dMake = document.getElementById('d-make');
+const dModel = document.getElementById('d-model');
+const dTrim = document.getElementById('d-trim');
+const dEngine = document.getElementById('d-engine');
+const dTime = document.getElementById('d-time');
+const vinModelLabel = document.getElementById('vin-model-label');
+const vinInput = document.getElementById('vin-input');
+
+function decodeVin(vin) {
+  const v = vinDB[vin] || vinDB['3VW2B7AJ7HM402891'];
+  const fields = [[dYear, v.year], [dMake, v.make], [dModel, v.model], [dTrim, v.trim], [dEngine, v.engine]];
+  fields.forEach(([el]) => { el.textContent = '...'; });
+  fields.forEach(([el, val], i) => {
+    setTimeout(() => { el.textContent = val; }, 120 + i * 80);
+  });
+  setTimeout(() => {
+    dTime.textContent = (0.3 + Math.random() * 0.18).toFixed(2) + 's';
+    vinModelLabel.textContent = v.label;
+    if (window.__vinPulse) window.__vinPulse(0x7AFFE0);
+  }, 700);
+}
+document.getElementById('vin-go').addEventListener('click', () => {
+  const v = vinInput.value.trim().toUpperCase() || '3VW2B7AJ7HM402891';
+  decodeVin(v);
+});
+vinInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') document.getElementById('vin-go').click();
+});
+document.querySelectorAll('.vin-presets button').forEach(b => {
+  b.addEventListener('click', () => {
+    vinInput.value = b.dataset.vin;
+    decodeVin(b.dataset.vin);
+  });
+});
+
+const stages = [
+  { ts: '00:00.0', name: 'Inbound.',
+    desc: 'Phone rings on the parts line. LotTech picks up before the second ring with the dealership\'s branded greeting.',
+    stat: '▸ pickup latency 220ms',
+    lines: [
+      { c: 'muted', t: '[04:32:14] inbound · +1 (404) ███-2841 → parts-desk' },
+      { c: 'muted', t: '       └─ greeting · branded · v4.32' },
+      { c: 'in',    t: 'agent ▸ thanks for calling colonial volkswagen parts.' },
+      { c: 'in',    t: 'agent ▸ read me your VIN whenever you\'re ready.' },
+    ]},
+  { ts: '00:04.2', name: 'Decode.',
+    desc: 'Customer reads the VIN. LotTech decodes against NHTSA + your DMS, pulls year / make / model / trim, pre-loads the parts catalog.',
+    stat: '▸ decode accuracy 99.7%',
+    lines: [
+      { c: 'out',   t: 'caller ▸ 3VW2B7AJ7HM402891' },
+      { c: 'muted', t: '       └─ decoding...' },
+      { c: 'ok',    t: '       └─ 2017 VW JETTA 1.4T S · M/T · 4-DOOR · ENG: CZTA' },
+      { c: 'muted', t: '       └─ catalog pre-loaded · 1.4T parts ready' },
+    ]},
+  { ts: '00:09.8', name: 'Resolve.',
+    desc: 'Part confirmed in stock. Pricing, fitment notes, and ETA delivered to the customer in plain English. Order written to the DMS.',
+    stat: '▸ in-stock first-try 91%',
+    lines: [
+      { c: 'in',    t: 'agent ▸ what part are we after?' },
+      { c: 'out',   t: 'caller ▸ front pads and rotors' },
+      { c: 'muted', t: '       └─ querying DMS · CDK · store 0411' },
+      { c: 'ok',    t: '       └─ ✓ pads in stock · 4 sets · sku 1K0698451H' },
+      { c: 'ok',    t: '       └─ ✓ rotors in stock · 6 ea · sku 1K0615301AA' },
+      { c: 'in',    t: 'agent ▸ pads $87.40, rotors $112.20 ea. install bay thu 8 AM. book it?' },
+    ]},
+  { ts: '00:14.6', name: 'Handoff.',
+    desc: 'Confirmation sent via SMS + email. Service advisor pinged with the customer summary. Call closed.',
+    stat: '▸ avg CSAT 4.92★',
+    lines: [
+      { c: 'out',   t: 'caller ▸ yeah, book it.' },
+      { c: 'red',   t: '       └─ ✓ APPT WRITTEN · $311.80 · advisor: m.dantonio' },
+      { c: 'red',   t: '       └─ ✓ SMS + EMAIL CONFIRMATION SENT' },
+      { c: 'muted', t: '[04:32:54] call closed · duration 00:00:53 · csat pending' },
+    ]},
+];
+const howStage = document.getElementById('howStage');
+const howTs = document.getElementById('howTs');
+const howName = document.getElementById('howName');
+const howDesc = document.getElementById('howDesc');
+const howStat = document.getElementById('howStat');
+const howBody = document.getElementById('howBody');
+const howSegs = document.querySelectorAll('#howProg .seg');
+const howWaveEl = document.getElementById('howWave');
+
+if (howWaveEl) {
+  for (let i = 0; i < 80; i++) {
+    const b = document.createElement('div'); b.className = 'bar';
+    b.style.height = (4 + Math.random() * 20) + 'px';
+    howWaveEl.appendChild(b);
+  }
+  setInterval(() => {
+    for (const b of howWaveEl.children) b.style.height = (4 + Math.random() * 28) + 'px';
+  }, 160);
+}
+
+let curStage = -1;
+function renderStage(i) {
+  if (i === curStage) return;
+  curStage = i;
+  const s = stages[i];
+  howTs.textContent = s.ts;
+  howName.textContent = s.name;
+  howDesc.textContent = s.desc;
+  howStat.textContent = s.stat;
+  howBody.innerHTML = '';
+  for (let k = 0; k <= i; k++) {
+    stages[k].lines.forEach((ln) => {
+      const div = document.createElement('div');
+      div.className = 'line shown ' + ln.c;
+      div.textContent = ln.t;
+      howBody.appendChild(div);
+    });
+  }
+  while (howBody.children.length > 14) howBody.removeChild(howBody.firstChild);
+  howSegs.forEach((seg, k) => {
+    seg.classList.remove('done', 'active');
+    if (k < i) seg.classList.add('done');
+    else if (k === i) seg.classList.add('active');
+  });
+}
+function updateHow() {
+  if (!howStage) return;
+  const rect = howStage.getBoundingClientRect();
+  const total = howStage.offsetHeight - window.innerHeight;
+  if (total <= 0) return;
+  const scrolled = Math.max(0, -rect.top);
+  const p = Math.max(0, Math.min(1, scrolled / total));
+  const i = Math.min(stages.length - 1, Math.floor(p * stages.length));
+  const intra = (p * stages.length) - i;
+  renderStage(i);
+  const seg = howSegs[i];
+  if (seg) seg.style.setProperty('--p', (intra * 100) + '%');
+}
+window.addEventListener('scroll', updateHow, { passive: true });
+updateHow();
+
+const compareFrame = document.getElementById('compareFrame');
+let dragging = false;
+function setSplit(clientX) {
+  const rect = compareFrame.getBoundingClientRect();
+  const x = Math.max(0, Math.min(rect.width, clientX - rect.left));
+  const pct = (x / rect.width) * 100;
+  compareFrame.style.setProperty('--split', pct + '%');
+}
+compareFrame.addEventListener('mousedown', (e) => { dragging = true; setSplit(e.clientX); });
+window.addEventListener('mousemove', (e) => { if (dragging) setSplit(e.clientX); });
+window.addEventListener('mouseup', () => { dragging = false; });
+compareFrame.addEventListener('touchstart', (e) => { dragging = true; setSplit(e.touches[0].clientX); }, { passive: true });
+window.addEventListener('touchmove', (e) => { if (dragging) setSplit(e.touches[0].clientX); }, { passive: true });
+window.addEventListener('touchend', () => { dragging = false; });
+compareFrame.style.setProperty('--split', '50%');
+
+const stickyCta = document.getElementById('stickyCta');
+const stickyClose = document.getElementById('stickyClose');
+let stickyDismissed = false;
+function checkSticky() {
+  if (stickyDismissed) return;
+  if (window.scrollY > window.innerHeight * 1.2) stickyCta.classList.add('show');
+  else stickyCta.classList.remove('show');
+}
+window.addEventListener('scroll', checkSticky, { passive: true });
+stickyClose.addEventListener('click', () => {
+  stickyDismissed = true;
+  stickyCta.classList.remove('show');
+});
+
+const spySections = ['product', 'roi', 'roles', 'vin', 'how', 'proof', 'faq'];
+const spyLinks = document.querySelectorAll('#navlinks a');
+function spy() {
+  let cur = spySections[0];
+  for (const id of spySections) {
+    const el = document.getElementById(id);
+    if (!el) continue;
+    if (el.getBoundingClientRect().top < window.innerHeight * 0.4) cur = id;
+  }
+  spyLinks.forEach(a => {
+    if (a.getAttribute('href') === '#' + cur) a.classList.add('active');
+    else a.classList.remove('active');
+  });
+}
+window.addEventListener('scroll', spy, { passive: true }); spy();
+</script>
+
+</body>
+</html>
